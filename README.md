@@ -36,6 +36,7 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 ## Public content and interaction
 
 - The mission line comes from the storefront, logo and [Clementi Instagram profile](https://www.instagram.com/onefitfinity_clementi/). The first-person introductions follow the eight supplied R4 trainer posters. The brand spelling and a typo in the text about sarcopenia have been corrected.
+- The single Member sign-in link uses the [official ABC Glofox logo for dark backgrounds](https://www.glofox.com/wp-content/uploads/2023/07/Glofox-logo.svg) served locally. It still opens the preview.
 - The training goal filters group the published bios and qualifications for browsing. They do not determine availability. Review these groupings whenever the roster changes.
 - The gym tour pans across the gym’s actual interior photograph. Update the equipment list and the tour together if the layout changes.
 - About follows Chau’s story and the four dated milestones in the owner review. The current portrait, qualifications and coaching introduction come from the trainer poster. Keep the source wireframe private.
