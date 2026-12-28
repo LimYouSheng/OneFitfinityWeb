@@ -56,9 +56,22 @@ test('public copy and photos only, pre-rendered profile pages work without JavaS
       assert.ok(body.includes(base + path) && files.includes(path), path)
     }
   }
-  assert.match(await read('index.html'), /Our mission is to<\/span>Get you <em>moving\.<\/em>/)
   assert.match(await read('membership/index.html'), /Inside the gym/)
   assert.match(await read('trainers/index.html'), /aria-busy="true"/)
+})
+
+test('the header uses the mark, the footer keeps the full logo and the homepage presents the mission once', async () => {
+  for (const path of [...regularPages, '404.html']) {
+    const html = await read(path)
+    const header = html.match(/<header\b.*?<\/header>/s)[0]
+    assert.ok(header.includes(base + 'images/mark.svg'), path)
+    assert.ok(!header.includes(base + 'images/logo.svg'), path)
+    assert.ok(html.match(/<footer\b.*?<\/footer>/s)[0].includes(base + 'images/logo.svg'), path)
+  }
+  const home = await read('index.html')
+  assert.match(home, /<h1><img [^>]*src="[^"]*\/images\/logo\.svg"[^>]*alt="OneFitfinity\. Our mission is to get you moving\."/)
+  assert.equal([...home.matchAll(/our mission is to/gi)].length, 1)
+  assert.doesNotMatch(home, /class="hero-frame"/)
 })
 
 test('About tells Chau’s story in the page HTML and both training paths work without scripts', async () => {

@@ -22,9 +22,11 @@ export function Curves() {
   </svg>
 }
 
-function Logo() {
+function Logo({ compact = false }) {
   return <a href={url()} className="logo" aria-label="OneFitfinity home">
-    <img src={image('logo.svg')} width="138" height="83" alt="OneFitfinity" />
+    {compact
+      ? <img src={image('mark.svg')} width="64" height="64" alt="OneFitfinity" />
+      : <img src={image('logo.svg')} width="138" height="83" alt="OneFitfinity" />}
   </a>
 }
 
@@ -56,7 +58,7 @@ export function Header({ route }) {
   return <header className={route === '' ? 'mast home-mast' : 'mast'} id="top" ref={header}>
     <a className="skip" href="#main">Skip to content</a>
     <div className="wrap mast-inner">
-      <Logo />
+      <Logo compact />
       <a className="member" href={url('member')} aria-label="Member sign-in via Glofox"
         aria-current={section === 'member' ? 'page' : undefined}>
         <span className="member-face">
