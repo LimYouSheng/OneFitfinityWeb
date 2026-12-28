@@ -9,6 +9,34 @@
     <title>OneFitfinity</title>
   </head>
   <body>
+    <script>
+      // Decide before the first paint. Navigation itself is always native.
+      if (document.referrer && performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
+          matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const from = new URL(document.referrer)
+        if (from.origin === location.origin && from.pathname.startsWith('%BASE_URL%') &&
+            (from.pathname !== location.pathname || from.search !== location.search)) {
+          const root = document.documentElement
+          root.setAttribute('data-arrival', '')
+          const clear = () => root.removeAttribute('data-arrival')
+          addEventListener('pagehide', clear, { once: true })
+          addEventListener('keydown', clear, { once: true })
+        }
+      }
+    </script>
+    <div class="arrival" aria-hidden="true">
+      <svg viewBox="0 0 108 84" width="108" height="84" fill="none" stroke="currentColor" stroke-width="5">
+        <path d="M6 29v28" />
+        <path d="M21 16v54" />
+        <g>
+          <circle cx="54" cy="22" r="6" fill="currentColor" stroke="none" />
+          <path d="M36 7v14a18 18 0 0 0 36 0V7M36 78V61a18 18 0 0 1 36 0v17" />
+        </g>
+        <path d="M87 16v54" />
+        <path d="M102 29v28" />
+      </svg>
+      <span>One more rep…</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

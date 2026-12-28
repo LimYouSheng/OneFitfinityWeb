@@ -60,3 +60,16 @@ test('public copy and photos only, pre-rendered profile pages work without JavaS
   assert.match(await read('membership/index.html'), /Inside the gym/)
   assert.match(await read('trainers/index.html'), /aria-busy="true"/)
 })
+
+test('About tells Chau’s story in the page HTML and both training paths work without scripts', async () => {
+  const about = await read('about/index.html')
+  assert.match(about, /Chau’s journey/)
+  assert.match(about, /2014.*2016.*2018.*2020.*Today/s)
+  assert.ok(about.includes('href="' + base + 'trainers/chau/"'))
+  for (const page of [about, await read('index.html')]) {
+    const nav = page.match(/<nav .*?<\/nav>/s)[0]
+    assert.match(nav, /About.*Gym Membership.*Personal Training/s)
+    const choices = [...page.matchAll(/<a class="choice[^"]*" href="([^"]+)"/g)]
+    assert.deepEqual(choices.map(match => match[1]), [base + 'membership/', base + 'trainers/'])
+  }
+})

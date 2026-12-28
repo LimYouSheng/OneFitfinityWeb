@@ -28,6 +28,8 @@ function Logo() {
   </a>
 }
 
+const navigation = [['about', 'About'], ['membership', 'Gym Membership'], ['trainers', 'Personal Training']]
+
 export function Header({ route }) {
   const [open, setOpen] = useState(false)
   const toggle = useRef(null)
@@ -66,7 +68,7 @@ export function Header({ route }) {
         <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d={open ? 'M4 4l18 18M4 22 22 4' : 'M1 5h24M1 13h24M1 21h24'} stroke="currentColor" strokeWidth="2"/></svg>
       </button>
       <nav id="nav" className={open ? 'expanded' : ''} aria-label="Main">
-        {[['membership','Gym Membership'],['trainers','Personal Training'],['about','About']].map(([key, label]) =>
+        {navigation.map(([key, label]) =>
           <a key={key} href={url(key)} aria-current={key === section ? 'page' : undefined} onClick={() => setOpen(false)}>{label}<Arrow /></a>)}
       </nav>
     </div>
@@ -77,11 +79,11 @@ export function Footer() {
   return <footer><div className="wrap" ref={reveal}>
     <div className="foot-layout">
       <div className="foot-brand"><Logo /><span>Clementi, Singapore</span></div>
-      <div><h2>Explore</h2><a href={url('membership')}>Gym Membership</a><a href={url('trainers')}>Personal Training</a><a href={url('about')}>About</a></div>
+      <div><h2>Explore</h2>{navigation.map(([key, label]) => <a key={key} href={url(key)}>{label}</a>)}</div>
       <div><h2>Members</h2><a href={url('member')}>Member sign-in</a><a href={url('membership') + '#plans'}>Glofox plans</a></div>
       <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href="https://www.instagram.com/onefitfinity_clementi/">Instagram <Arrow external /></a></div>
     </div>
-    <div className="legal"><span>© OneFitfinity</span><a href={url('privacy')}>Privacy</a><a href="#main">Back to top <Arrow /></a></div>
+    <div className="legal"><span>© OneFitfinity</span><a href={url('privacy')}>Privacy</a></div>
   </div></footer>
 }
 

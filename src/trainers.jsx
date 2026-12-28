@@ -60,9 +60,9 @@ function useRoster(initialTrainer) {
   } }
 }
 
-function TrainerImage({ trainer, small = false, eager = false }) {
-  return <img className="portrait" alt="" src={image(trainer.id + '-440.webp')}
-    srcSet={`${image(trainer.id + '-440.webp')} 440w, ${image(trainer.id + '-840.webp')} 840w`}
+export function TrainerImage({ id, small = false, eager = false, alt = '' }) {
+  return <img className="portrait" alt={alt} src={image(id + '-440.webp')}
+    srcSet={`${image(id + '-440.webp')} 440w, ${image(id + '-840.webp')} 840w`}
     sizes={small ? '(max-width:359px) 90vw, (max-width:767px) 44vw, (max-width:1023px) 30vw, 300px' : '(max-width:767px) 95vw, 480px'}
     loading={eager ? 'eager' : 'lazy'} decoding="async" />
 }
@@ -105,7 +105,7 @@ export function Roster({ home = false }) {
     {failed || people?.length === 0 ? <Unavailable retry={failed ? retry : null} /> :
       <div className="cards" aria-busy={!people}>
         {people ? people.map((t,i) => <a key={t.id} ref={reveal} className="card" href={profileUrl(t)}>
-          <div className="card-photo"><TrainerImage trainer={t} small eager={i < 4} /></div>
+          <div className="card-photo"><TrainerImage id={t.id} small eager={i < 4} /></div>
           <div className="card-text"><strong>{t.name}</strong><Arrow /><span>{t.focus}</span></div>
         </a>) : Array.from({length:home ? 4 : 8},(_,i) =>
           <div key={i} className={'placeholder' + (waiting ? ' shimmer' : '')} aria-hidden="true">
@@ -154,11 +154,11 @@ export function Profile({ enquiry = false, trainerId, initialTrainer }) {
     {failed ? <Unavailable retry={retry} /> : !rows ? <div className={'profile-wait' + (waiting ? ' shimmer' : '')} aria-label="Loading trainer" aria-busy="true" /> :
       !t ? <h1>This trainer profile is unavailable.</h1> :
       enquiry ? <div className="profile enquiry">
-        <TrainerImage trainer={t} eager />
+        <TrainerImage id={t.id} eager />
         <div><Enquiry trainer={t} /></div>
       </div> :
       <article className="poster">
-        <div className="poster-photo"><TrainerImage trainer={t} eager /></div>
+        <div className="poster-photo"><TrainerImage id={t.id} eager /></div>
         <div className="poster-copy">
           <div className="intro-strip"><span>Talk to me, I am </span><h1>{t.name}</h1></div>
           <p className="bio">{t.bio}</p>

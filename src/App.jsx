@@ -2,28 +2,21 @@ import Equipment from './Equipment'
 import GymTour from './GymTour'
 import { reveal } from './reveal'
 import { Arrow, CrossLink, Footer, GymImage, Header, Curves, PlanButton, Visit } from './ui'
-import { Profile, Roster, Trainers } from './trainers'
+import { Profile, Roster, TrainerImage, Trainers } from './trainers'
+import { BackToTop, SitePointer } from './PageControls'
 import { mapLink, url } from './site'
 
-function Choices() {
-  return <div className="choices wrap">
-    <a ref={reveal} className="choice" href={url('membership')}>
-      <Curves />
-      <div>
-        <h2>Gym membership</h2>
-        <p className="wide">Walk the floor. Find your plan on Glofox.</p>
-        <p className="short">See the gym and explore plans.</p>
-      </div>
-      <span className="disc"><Arrow /></span>
+function Choices({ animate = false }) {
+  return <div className="choices wrap" ref={animate ? reveal : undefined}>
+    <a className="choice" href={url('membership')}>
+      <GymImage name="gym-interior" alt="" sizes="(max-width:767px) 100vw, 84vw" />
+      <span className="eyebrow">Gym membership</span>
+      <h2 className="display">On my own <Arrow /></h2>
     </a>
-    <a ref={reveal} className="choice training" href={url('trainers')}>
-      <Curves />
-      <div>
-        <h2>Personal training</h2>
-        <p className="wide">Get to know the people behind the coaching.</p>
-        <p className="short">Get to know our trainers.</p>
-      </div>
-      <span className="disc"><Arrow /></span>
+    <a className="choice training" href={url('trainers')}>
+      <TrainerImage id="chau" eager={!animate} small />
+      <span className="eyebrow">Personal training</span>
+      <h2 className="display">With a coach <Arrow /></h2>
     </a>
   </div>
 }
@@ -64,19 +57,50 @@ function Membership() {
   </>
 }
 
+const milestones = [
+  ['2014', 'Chau discovered a love of strength training.'],
+  ['2016', 'She qualified as a personal trainer and began coaching part-time.'],
+  ['2018', 'She left her corporate job to coach full-time.'],
+  ['2020', 'She founded the gym to give people a place to train and support one another.'],
+  ['Today', 'Chau still coaches members here in Clementi.'],
+]
+
 function About() {
   return <>
+    <section className="story">
+      <div className="story-inner wrap">
+        <div className="story-copy">
+          <span className="eyebrow">Our story</span>
+          <h1 className="display">It started<br />with <em>Chau.</em></h1>
+          <p>Chau didn’t always feel confident in her own skin. As she grew stronger, she began to trust what her body could do. She wanted other people to feel that way too.</p>
+          <p>She started OneFitfinity so people could learn to lift without feeling judged. For Chau, the real reward is watching a client grow more confident with each movement.</p>
+          <a className="link" href={url('trainers/chau')}>Meet Chau <Arrow /></a>
+        </div>
+        <div className="story-photo">
+          <TrainerImage id="chau" alt="Chau at OneFitfinity in Clementi" eager />
+        </div>
+      </div>
+    </section>
+    <section className="journey" aria-labelledby="journey-title">
+      <div className="wrap" ref={reveal}>
+        <h2 className="eyebrow" id="journey-title">Chau’s journey</h2>
+        <ol>{milestones.map(([year, detail]) => <li key={year}>
+          <strong>{year}</strong>
+          <p>{detail}</p>
+        </li>)}</ol>
+      </div>
+    </section>
     <section className="about wrap">
-      <GymImage name="storefront-front" alt="OneFitfinity’s glass storefront and sign in Clementi" sizes="(max-width:767px) 95vw, 42vw" priority />
+      <GymImage name="storefront-front" alt="OneFitfinity’s glass storefront and sign in Clementi" sizes="(max-width:767px) 95vw, 42vw" animate />
       <div ref={reveal}>
-        <span className="eyebrow">About us</span>
-        <h1>OneFitfinity<br />Clementi</h1>
+        <span className="eyebrow">Visit us</span>
+        <h2>OneFitfinity Clementi</h2>
         <p>Look for the blue and pink sign at Block 105. Behind the glass doors you’ll find two treadmills by the window, a squat rack along the mirrored wall and kettlebells at the back.</p>
         <address>105 Clementi Street 12, #01-26<br />Singapore 120105</address>
         <a className="action" href={mapLink}>Get directions <Arrow external /></a>
       </div>
     </section>
-    <Choices />
+    <Choices animate />
   </>
 }
 
@@ -123,5 +147,7 @@ export default function App({ route, trainerId, initialTrainer }) {
         <noscript>Turn on JavaScript to view trainer profiles and preview the enquiry form.</noscript>}
     </main>
     <Footer />
+    <BackToTop />
+    <SitePointer />
   </>
 }

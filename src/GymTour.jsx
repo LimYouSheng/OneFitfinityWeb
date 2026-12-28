@@ -20,11 +20,11 @@ export default function GymTour() {
   return <div className="tour" role="group" aria-label="Explore the gym"
     onKeyDown={event => { if (event.key === 'Escape') reset() }}>
     <div className="tour-frame" style={{
-      transformOrigin: view.x + '% ' + view.y + '%',
+      '--tour-focus': view.x + '% ' + view.y + '%',
       transform: 'scale(' + view.zoom + ')',
     }}>
       <GymImage name="gym-interior" alt="The training floor at OneFitfinity in Clementi"
-        sizes={index ? '1520px' : '(max-width:767px) 100vw, 54vw'} priority />
+        sizes={index ? '1520px' : '100vw'} priority />
     </div>
     <div className="tour-controls">
       {!!index && <button aria-label="Previous view" onClick={() => setIndex(index === 1 ? views.length - 1 : index - 1)}><Arrow back /></button>}

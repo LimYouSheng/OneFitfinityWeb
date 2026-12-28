@@ -16,6 +16,14 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   await page.goto('./')
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.choice')).toHaveCount(2)
+  await expect(page.locator('.choice').first()).toHaveAccessibleName(/Gym membership.*On my own/i)
+  await expect(page.locator('.choice.training')).toHaveAccessibleName(/Personal training.*With a coach/i)
+  await expect(page.locator('.landing .choices')).not.toHaveAttribute('data-reveal', 'waiting')
+  if (page.viewportSize().width < 768) {
+    const hero = await page.locator('.hero').boundingBox()
+    const heading = await page.locator('.hero h1').boundingBox()
+    expect(heading.y - hero.y).toBeLessThan(60)
+  }
   for (const choice of await page.locator('.choice').all()) {
     await expect(choice).toBeInViewport({ ratio: 0.99 })
   }
@@ -95,8 +103,12 @@ test('direct routes have no sideways overflow and the navigation works by keyboa
     await expect(toggle).toBeFocused()
     await toggle.click()
   }
+  await expect(page.locator('nav a')).toHaveText(['About', 'Gym Membership', 'Personal Training'])
   await page.locator('nav').getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about\/$/)
+  await expect(page.locator('.journey strong')).toHaveText(['2014', '2016', '2018', '2020', 'Today'])
+  await page.getByRole('link', { name: 'Meet Chau' }).click()
+  await expect(page.locator('h1')).toHaveText('Chau')
 })
 
 test('gym tour stays on the photo and visitors can return to the wide view', async ({ page }) => {
@@ -144,12 +156,21 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
     pointer: matchMedia('(hover: hover) and (pointer: fine)').matches,
     motion: matchMedia('(prefers-reduced-motion: no-preference)').matches,
   }))
+  const pointer = page.locator('.site-pointer')
   if (preferences.pointer) {
-    await expect(page.locator('body')).toHaveCSS('cursor', /pointer-(?!active-)[^"]+\.svg.*auto/)
-    await expect(page.locator('.member svg')).toHaveCSS('cursor', /pointer-active-.*\.svg.*pointer/)
-    await expect(page.locator('.card-photo').first()).toHaveCSS('cursor', /pointer-active-.*\.svg.*pointer/)
+    await page.mouse.move(36, 150)
+    await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    await expect(pointer).toHaveCSS('pointer-events', 'none')
+    await expect(pointer).toHaveCSS('border-radius', '50%')
+    expect(await pointer.boundingBox()).toEqual({ x: 28, y: 142, width: 16, height: 16 })
+    await page.locator('.member svg').hover()
+    await expect(page.locator('.member svg')).toHaveCSS('cursor', 'none')
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+    await page.locator('.choice.training h2').hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
   } else {
-    await expect(page.locator('.card-photo').first()).not.toHaveCSS('cursor', /url\(/)
+    await expect(pointer).toBeHidden()
+    await expect(page.locator('body')).not.toHaveCSS('cursor', 'none')
   }
   if (preferences.motion) await expect(footer).toHaveAttribute('data-reveal', 'waiting')
   else await expect(page.locator('[data-reveal]')).toHaveCount(0)
@@ -166,4 +187,65 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
     return Math.abs(first.left + last.right - document.documentElement.clientWidth)
   })
   expect(offset).toBeLessThan(2)
+})
+
+test('Back to top stays in reach, returns focus and leaves the URL alone', async ({ page }) => {
+  await page.goto('about/')
+  const top = page.locator('.back-top')
+  await expect(top).toBeHidden()
+  const url = page.url()
+  await page.evaluate(() => window.scrollTo(0, 350))
+  await expect(top).toHaveAccessibleName('Back to top')
+  await expect(top).toHaveCSS('position', 'fixed')
+  await expect(top).toHaveCSS('border-radius', '50%')
+  await expect(top).toBeInViewport({ ratio: 1 })
+  const position = await top.boundingBox()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('.legal')).toBeInViewport()
+  expect(await top.boundingBox()).toEqual(position)
+  await top.click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await expect(top).toBeHidden()
+  await expect(page.locator('main')).toBeFocused()
+  await expect(page).toHaveURL(url)
+})
+
+test('the 750 ms logo ripple only runs on internal navigation with motion enabled', async ({ page }) => {
+  // Observe animation starts, so a slow runner cannot miss the transition.
+  await page.addInitScript(() => {
+    window.transitionsSeen = []
+    document.addEventListener('animationstart', event => {
+      if (event.target.matches('.arrival')) window.transitionsSeen.push(getComputedStyle(event.target).animationDuration)
+    })
+  })
+  await page.goto('./')
+  await expect(page.locator('.arrival')).toBeHidden()
+  const motion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches)
+  await page.locator('.training').click()
+  await expect(page).toHaveURL(/\/trainers\/$/)
+  if (motion) {
+    await expect.poll(() => page.evaluate(() => window.transitionsSeen)).toEqual(['0.75s'])
+    await expect(page.locator('.arrival span')).toHaveText('One more rep…')
+    const parts = page.locator('.arrival svg > *')
+    await expect(parts).toHaveCount(5)
+    expect(await parts.evaluateAll(nodes => nodes.map(node => parseFloat(getComputedStyle(node).animationDelay))))
+      .toEqual([0, .07, .14, .21, .28])
+  } else expect(await page.evaluate(() => window.transitionsSeen)).toEqual([])
+  await expect(page.locator('.arrival')).toBeHidden()
+  await page.goBack()
+  await expect(page.locator('.arrival')).toBeHidden()
+  await expect(page.locator('html')).not.toHaveAttribute('data-arrival', '')
+})
+
+test('typing and dialogs keep native controls', async ({ page }) => {
+  const pointer = page.locator('.site-pointer')
+  await page.goto('enquiry/?trainer=chau')
+  const name = page.getByLabel('Name')
+  await name.hover()
+  await expect(pointer).toBeHidden()
+  await expect(name).toHaveCSS('cursor', 'text')
+  await page.goto('membership/')
+  await page.getByRole('button', { name: 'View plans on Glofox' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(pointer).toBeHidden()
 })
