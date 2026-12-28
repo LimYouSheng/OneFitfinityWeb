@@ -61,10 +61,11 @@ export function Header({ route }) {
     <div className="wrap mast-inner">
       <Logo />
       <a className="member" href={url('member')} aria-current={section === 'member' ? 'page' : undefined}>
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <circle cx="16" cy="16" r="16" fill="#00B487"/><g stroke="currentColor" strokeWidth="1.7"><circle cx="16" cy="12" r="3.6"/><path d="M9 23c0-8 14-8 14 0"/></g>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+          <circle cx="12" cy="7" r="4" />
+          <path d="M4 21a8 7 0 0 1 16 0" />
         </svg>
-        <span>Member sign-in<small>For Glofox members</small></span>
+        <span>Member sign-in<small>via Glofox</small></span>
       </a>
       <button ref={toggle} className="menu" aria-expanded={open} onClick={() => setOpen(!open)} aria-controls="nav" aria-label={open ? 'Close menu' : 'Open menu'}>
         <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d={open ? 'M4 4l18 18M4 22 22 4' : 'M1 5h24M1 13h24M1 21h24'} stroke="currentColor" strokeWidth="2"/></svg>

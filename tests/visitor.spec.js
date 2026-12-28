@@ -21,7 +21,17 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   }
   await page.locator('.choice').first().click()
   await expect(page).toHaveURL(/\/membership\/$/)
-  await page.getByRole('button', { name: 'View plans on Glofox' }).click()
+  const member = page.locator('header .member')
+  const plans = page.getByRole('button', { name: 'View plans on Glofox' })
+  await expect(member).toHaveAccessibleName('Member sign-in via Glofox')
+  await expect(member).toHaveCSS('border-radius', '0px')
+  await page.evaluate(() => document.fonts.ready)
+  const buttonStyle = el => {
+    const style = getComputedStyle(el)
+    return [style.height, style.fontSize, style.fontWeight, style.borderRadius]
+  }
+  expect(await member.evaluate(buttonStyle)).toEqual(await plans.evaluate(buttonStyle))
+  await plans.click()
   await expect(page.getByRole('dialog')).toContainText('unavailable in this preview')
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
