@@ -25,15 +25,15 @@ function Home() {
   return <>
     <div className="landing">
       <section className="hero">
-        <div className="hero-photo"><GymTour /></div>
-        <div className="hero-copy">
-          <h1><img src={image('logo.svg')} alt="OneFitfinity. Our mission is to get you moving." /></h1>
-          <div className="hero-caption">
-            <p className="wide">Your neighbourhood gym and personal trainers at Block 105, Clementi Street 12.</p>
-            <p className="short">Gym &amp; personal training in Clementi.</p>
-            <span className="tour-invite action" aria-hidden="true">Tour the gym <Arrow /></span>
+        <GymTour>
+          <div className="hero-copy">
+            <h1><img src={image('logo.svg')} alt="OneFitfinity. Our mission is to get you moving." /></h1>
+            <div className="hero-caption">
+              <p className="wide">Your neighbourhood gym and personal trainers at Block 105, Clementi Street 12.</p>
+              <p className="short">Gym &amp; personal training in Clementi.</p>
+            </div>
           </div>
-        </div>
+        </GymTour>
       </section>
       <p className="path-title wrap">How do you want to train?</p>
       <Choices />
