@@ -215,11 +215,13 @@ footer .arrow { width: 1em; }
   .action:hover .external { translate: 2px -2px; }
   .card:hover .portrait { transform: scale(1.035); }
 }
-@view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: .14s; }
+/* Keep navigation native. Animate only newly loaded portraits. */
+@keyframes reveal { from { opacity: .86; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .card .portrait { animation: reveal .14s ease-out; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  ::view-transition-group(root), ::view-transition-new(root), ::view-transition-old(root) { animation: none; }
 }
 
 /* Tablet */
