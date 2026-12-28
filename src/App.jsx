@@ -1,6 +1,6 @@
 import Equipment from './Equipment'
 import { reveal } from './reveal'
-import { Arrow, Footer, GymAddress, GymImage, Header, PlanButton, TrainingPaths, Visit } from './ui'
+import { Arrow, Footer, GlofoxDemo, GymAddress, GymImage, Header, TrainingPaths, Visit } from './ui'
 import { Profile, Roster, TrainerImage } from './trainers'
 import { BackToTop, SitePointer } from './PageControls'
 import { image, mapLink, url } from './site'
@@ -56,8 +56,7 @@ function Membership() {
         <span className="eyebrow">Gym membership</span>
         <h1 className="display">Train at your<br /><em>own pace.</em></h1>
         <p>Ten minutes on the bike or an hour with the weights? Both count. Find us at Block&nbsp;105, Clementi&nbsp;Street&nbsp;12.</p>
-        <PlanButton />
-        <small>Preview only. Sign-up and payment are unavailable.</small>
+        <GlofoxDemo>View plans on Glofox</GlofoxDemo>
       </div>
       <GymPhoto />
     </section>
@@ -123,8 +122,9 @@ function InfoPage({ label, title, children }) {
 
 function Member() {
   return <InfoPage label="Glofox · Website preview" title="Member sign-in">
-    <p>The link to Glofox is coming soon. Existing members can continue to sign in through their usual Glofox app.</p>
-    <a className="action" href={url('membership')}>Explore the gym <Arrow /></a>
+    <p>For your OneFitfinity account, use the Glofox app.</p>
+    <p>To preview the sign-in screen, open the demo and select <strong>Login / Register</strong>.</p>
+    <GlofoxDemo>Open Glofox demo</GlofoxDemo>
   </InfoPage>
 }
 
@@ -133,7 +133,7 @@ function Privacy() {
     <h2>Training enquiries</h2>
     <p>Use sample details to try the form. Your entries stay in the open page. The site doesn’t send them to the gym or save them to a database.</p>
     <h2 ref={reveal}>Membership</h2>
-    <p>Member sign-in, registration and payments are unavailable in this preview. This site never asks for a password or payment details.</p>
+    <p>Opening the demo loads a sample gym from Glofox. Glofox receives your IP address and browser information and may use cookies. Anything you enter in the demo goes directly to Glofox. Don’t enter personal details, passwords or payment information.</p>
     <h2 ref={reveal}>Hosting and links</h2>
     <p>GitHub Pages hosts this website and logs visitors’ IP addresses for security. Read the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> for details. Google Maps and Instagram apply their own privacy policies when you open their links.</p>
   </InfoPage>

@@ -115,3 +115,14 @@ test('every page includes both training paths and the gym address without script
     assert.equal(address, '105 Clementi Street 12, #01-26 Singapore 120105', path)
   }
 })
+
+test('static pages never load the demo iframe and both entry points disclose sample prices', async () => {
+  for (const path of [...regularPages, '404.html']) {
+    const html = await read(path)
+    assert.doesNotMatch(html, /<iframe\b|https:\/\/app\.glofox\.com/, path)
+    if (path === 'member/index.html' || path === 'membership/index.html') {
+      assert.match(html, /Glofox demo only\. Plans and prices are examples\./, path)
+      assert.match(html, /Don’t sign in, register or pay\./, path)
+    }
+  }
+})

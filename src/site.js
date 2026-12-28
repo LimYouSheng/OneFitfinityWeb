@@ -9,7 +9,7 @@ export const pages = {
   trainer: ['Meet your trainer', 'Learn about this trainer’s approach and qualifications.'],
   enquiry: ['Personal training enquiry', 'Preview a training enquiry for the trainer you selected.'],
   about: ['About Chau and OneFitfinity', 'Follow Chau’s journey from her first strength training sessions in 2014 to founding the gym in 2020. Find OneFitfinity in Clementi, Singapore.'],
-  member: ['Member sign-in', 'A preview of OneFitfinity membership access.'],
+  member: ['Member sign-in', 'Preview the Glofox sign-in screen with a sample gym. Use the Glofox app for your OneFitfinity account.'],
   privacy: ['Privacy', 'How the public OneFitfinity website preview handles information.'],
   '404': ['Page not found', 'Find your way back to OneFitfinity.'],
 }

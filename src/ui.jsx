@@ -95,15 +95,31 @@ export function Footer() {
   </div></footer>
 }
 
-export function PlanButton() {
+// The public example from https://www.glofox-demo.com/memberships/.
+// This is not OneFitfinity's account or a verified payment sandbox.
+const demoPortal = 'https://app.glofox.com/portal/#/branch/605d8432e2ff824b934b5b6c/memberships?header=memberships'
+
+export function GlofoxDemo({ children }) {
   const dialog = useRef(null)
+  const [open, setOpen] = useState(false)
+  function show() {
+    dialog.current.showModal()
+    setOpen(true)
+  }
+
   return <>
-    <button className="action" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>View plans on Glofox <Arrow external /></button>
-    <dialog ref={dialog} aria-labelledby="plans-title">
-      <span className="eyebrow">Website preview</span>
-      <h2 id="plans-title">Gym membership</h2>
-      <p>Our Glofox link is not connected yet. Live prices, plans and checkout are unavailable in this preview.</p>
-      <button className="action" onClick={() => dialog.current.close()}>Close</button>
+    <button className="action" aria-haspopup="dialog" aria-describedby="demo-note" onClick={show}>{children} <Arrow /></button>
+    <small id="demo-note">Glofox demo only. Plans and prices are examples.</small>
+    <dialog className="glofox" ref={dialog} aria-labelledby="demo-title" aria-describedby="demo-warning" onClose={() => setOpen(false)}>
+      <div className="demo-bar">
+        <div>
+          <h2 id="demo-title">Glofox demo</h2>
+          <p id="demo-warning">Sample gym only. Don’t sign in, register or pay.</p>
+        </div>
+        <button className="action" onClick={() => dialog.current.close()}>Close</button>
+      </div>
+      {open && <iframe title="Glofox demo memberships and member sign-in" src={demoPortal}
+        referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin" allow="payment 'none'" />}
     </dialog>
   </>
 }

@@ -6,7 +6,8 @@ The draft introduces gym membership and personal training. It uses React, Vite, 
 
 ## Preview scope
 
-- Membership plans, payment and member sign-in are previews. No credentials or payment details are collected.
+- Member sign-in and View plans can open the [official Glofox demo](https://www.glofox-demo.com/memberships/). Its sample prices belong to the demo gym. Use it for viewing only. It is not a verified payment sandbox. Never submit login, registration or payment information there.
+- The demo loads only when selected. A warning and Close button remain visible above the third-party portal. Closing the dialog removes the iframe. Glofox controls the embedded content and may use cookies. The site does not read the form fields. The iframe restricts form submission, popups, top-level navigation and the browser Payment Request API. These restrictions cannot prevent every request made by the portal itself.
 - Trainer enquiries stay on screen for review. Use sample information. There is no submission or storage service.
 - Trainer listings read the approved public snapshot in `public/content/trainers.json` at entry and on return. Individual pages are also generated from that snapshot so each has one canonical URL, title, description and share image.
 - Profile changes require a new build. The website is independent of the staff application. It has no live visibility controls or staff connection.
@@ -29,7 +30,7 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 ## Before public launch
 
 - Replace the approved draft snapshot and static profile copies with a public data source enforcing visibility for listings, direct profile pages, portraits and enquiries. Handle withdrawals and cache expiry before relying on live visibility.
-- Confirm the gym’s membership and member access destinations. Connect the enquiry service, review privacy wording and verify contact links.
+- Replace the sample branch in `src/ui.jsx` with OneFitfinity’s [Web Portal integration](https://support.glofox.com/hc/en-us/articles/46467054932244-How-to-Integrate-the-Glofox-Web-Portal-to-Your-Website). Review the production permissions separately with Glofox and verify member sign-in and checkout before removing the demo warnings. Update the privacy notice and tests, connect the enquiry service and verify contact links.
 - Set the production origin and base path, verify canonical links and remove the preview indexing restriction on the final domain. Keep temporary deployments out of search results.
 - Retain font licences in the published credits directory.
 
@@ -38,7 +39,7 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 - The mission line comes from the storefront, logo and [Clementi Instagram profile](https://www.instagram.com/onefitfinity_clementi/). The first-person introductions follow the eight supplied R4 trainer posters. The brand spelling and a typo in the text about sarcopenia have been corrected.
 - The transparent sticky header uses the dumbbell symbol in a circular home link. The footer keeps the full logo. The Member sign-in button has a 40 px face on phones and a 44 px face elsewhere, with at least 44 px of tap height. The other page actions keep square corners.
 - The header logo uses the transparent symbol from the favicon. The two Member sign-in colours overlap only at the diagonal so the rounded edges stay clean on hover.
-- The single Member sign-in link uses the [official ABC Glofox logo for dark backgrounds](https://www.glofox.com/wp-content/uploads/2023/07/Glofox-logo.svg) served locally. It still opens the preview.
+- The Member sign-in link uses the [official ABC Glofox logo for dark backgrounds](https://www.glofox.com/wp-content/uploads/2023/07/Glofox-logo.svg) served locally. Open Glofox demo then Login / Register shows the example sign-in screen.
 - The training goal filters group the published bios and qualifications for browsing. They do not determine availability. Review these groupings whenever the roster changes.
 - Home and Gym Membership use the same photo of the training floor. Update the photo and equipment list together if the layout changes.
 - About opens with Chau’s portrait behind the floating navigation. On phones, keep her face below the controls when updating the photo. The story includes the four dated milestones in the owner review. The current portrait, qualifications and coaching introduction come from the trainer poster. Keep the source wireframe private.

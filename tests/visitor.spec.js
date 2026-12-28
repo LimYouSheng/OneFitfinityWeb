@@ -2,6 +2,12 @@ import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   const errors = []
+  // Verify our embedding and dismissal behaviour without calling the external gym in CI.
+  page.demoRequests = []
+  await page.route('https://app.glofox.com/**', route => {
+    page.demoRequests.push(route.request().url())
+    return route.fulfill({ contentType: 'text/html', body: '<button>Login / Register</button>' })
+  })
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => {
     if (request.method() !== 'GET') errors.push('Unexpected write ' + request.method())
@@ -12,7 +18,7 @@ test.afterEach(async ({ page }) => {
   expect(page.errorsDuringVisit).toEqual([])
 })
 
-test('the gym comes first and the Glofox handoff is a preview', async ({ page }) => {
+test('the gym comes first and the labelled Glofox demo loads only on request', async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.choice')).toHaveCount(2)
@@ -67,16 +73,32 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
     return [style.fontWeight, style.backgroundColor, style.color]
   }
   expect(await face.locator('span').first().evaluate(buttonStyle)).toEqual(await plans.evaluate(buttonStyle))
-  await plans.click()
-  await expect(page.getByRole('dialog')).toContainText('unavailable in this preview')
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.locator('.eyebrow')).toHaveCSS('color', 'rgb(68, 51, 174)')
-  await expect(dialog.locator('p')).toHaveCSS('color', 'rgb(19, 19, 26)')
-  await page.getByRole('button', { name: 'Close' }).click()
-  await expect(page.getByRole('dialog')).toBeHidden()
+  async function checkDemo(button, previousRequests) {
+    await expect(button).toHaveAccessibleDescription(/Glofox demo only/)
+    await expect(page.locator('iframe')).toHaveCount(0)
+    expect(page.demoRequests).toHaveLength(previousRequests)
+    await button.click()
+    const dialog = page.getByRole('dialog', { name: 'Glofox demo' })
+    await expect(dialog).toHaveAccessibleDescription(/Don’t sign in, register or pay/)
+    const frame = dialog.locator('iframe')
+    await expect(frame).toHaveAttribute('src', 'https://app.glofox.com/portal/#/branch/605d8432e2ff824b934b5b6c/memberships?header=memberships')
+    await expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin')
+    await expect(frame).toHaveAttribute('allow', "payment 'none'")
+    await expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer')
+    await expect(frame.contentFrame().getByText('Login / Register')).toBeVisible()
+    expect(page.demoRequests).toHaveLength(previousRequests + 1)
+    await expect(dialog.locator('#demo-warning')).toBeInViewport({ ratio: 1 })
+    const close = dialog.getByRole('button', { name: 'Close' })
+    await expect(close).toBeInViewport({ ratio: 1 })
+    await close.click()
+    await expect(page.locator('iframe')).toHaveCount(0)
+    await expect(dialog).toBeHidden()
+  }
+  await checkDemo(plans, 0)
   await provider.click()
   await expect(page.locator('h1')).toHaveText('Member sign-in')
   await expect(page.locator('input, form')).toHaveCount(0)
+  await checkDemo(page.getByRole('button', { name: 'Open Glofox demo' }), 1)
 })
 
 test('all eight trainers have a direct profile, a portrait and a local enquiry preview', async ({ page }) => {
