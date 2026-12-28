@@ -53,14 +53,16 @@ export function Header({ route }) {
       document.removeEventListener('focusin', outside)
     }
   }, [open])
-  return <header className="mast" id="top" ref={header}>
+  return <header className={route === '' ? 'mast home-mast' : 'mast'} id="top" ref={header}>
     <a className="skip" href="#main">Skip to content</a>
     <div className="wrap mast-inner">
       <Logo />
       <a className="member" href={url('member')} aria-label="Member sign-in via Glofox"
         aria-current={section === 'member' ? 'page' : undefined}>
-        <span>Member<br />sign-in</span>
-        <span className="member-provider"><img src={image('glofox.svg')} width="155" height="48" alt="Glofox" /></span>
+        <span className="member-face">
+          <span>Member<br />sign-in</span>
+          <span className="member-provider"><img src={image('glofox.svg')} width="155" height="48" alt="Glofox" /></span>
+        </span>
       </a>
       <button ref={toggle} className="menu" aria-expanded={open} onClick={() => setOpen(!open)} aria-controls="nav" aria-label={open ? 'Close menu' : 'Open menu'}>
         <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d={open ? 'M4 4l18 18M4 22 22 4' : 'M1 5h24M1 13h24M1 21h24'} stroke="currentColor" strokeWidth="2"/></svg>

@@ -36,6 +36,7 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 ## Public content and interaction
 
 - The mission line comes from the storefront, logo and [Clementi Instagram profile](https://www.instagram.com/onefitfinity_clementi/). The first-person introductions follow the eight supplied R4 trainer posters. The brand spelling and a typo in the text about sarcopenia have been corrected.
+- The sticky header has a transparent background and separate rounded controls. Its logo and compact menu are circular. The Member sign-in button has a 40 px face on phones and a 44 px face elsewhere, with at least 44 px of tap height. The other page actions keep square corners.
 - The single Member sign-in link uses the [official ABC Glofox logo for dark backgrounds](https://www.glofox.com/wp-content/uploads/2023/07/Glofox-logo.svg) served locally. It still opens the preview.
 - The training goal filters group the published bios and qualifications for browsing. They do not determine availability. Review these groupings whenever the roster changes.
 - The gym tour pans across the gym’s actual interior photograph. Update the equipment list and the tour together if the layout changes.

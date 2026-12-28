@@ -46,16 +46,22 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   const member = page.locator('header .member')
   const plans = page.getByRole('button', { name: 'View plans on Glofox' })
   await expect(member).toHaveAccessibleName('Member sign-in via Glofox')
-  await expect(member).toHaveCSS('border-radius', '0px')
+  const face = member.locator('.member-face')
+  await expect(face).toHaveCSS('height', page.viewportSize().width < 768 ? '40px' : '44px')
+  expect((await member.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  await expect(face).toHaveCSS('border-radius', '999px')
+  await expect(face).toHaveCSS('background-color', 'rgb(40, 38, 49)')
+  await expect(face).toHaveCSS('overflow', 'hidden')
+  await expect(plans).toHaveCSS('border-radius', '0px')
   const provider = member.getByRole('img', { name: 'Glofox' })
   await expect(provider).toBeVisible()
   await expect.poll(() => provider.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
   await page.evaluate(() => document.fonts.ready)
   const buttonStyle = el => {
     const style = getComputedStyle(el)
-    return [style.height, style.fontSize, style.fontWeight, style.borderRadius, style.backgroundColor, style.color]
+    return [style.fontWeight, style.backgroundColor, style.color]
   }
-  expect(await member.evaluate(buttonStyle)).toEqual(await plans.evaluate(buttonStyle))
+  expect(await face.locator('span').first().evaluate(buttonStyle)).toEqual(await plans.evaluate(buttonStyle))
   await plans.click()
   await expect(page.getByRole('dialog')).toContainText('unavailable in this preview')
   await page.getByRole('button', { name: 'Close' }).click()
@@ -128,6 +134,31 @@ test('direct routes have no sideways overflow and the navigation works by keyboa
   await expect(page.locator('h1')).toHaveText('Chau')
 })
 
+test('floating header keeps the photo visible and the gaps interactive', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => document.fonts.ready)
+  const header = page.locator('.mast')
+  const logo = header.locator('.logo')
+  await expect(header).toHaveCSS('position', 'sticky')
+  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(logo).toHaveCSS('border-radius', '50%')
+  const circle = await logo.boundingBox()
+  expect(circle.width).toBe(circle.height)
+  const photo = await page.locator('.hero-photo').boundingBox()
+  expect(circle.y).toBeGreaterThan(photo.y)
+  expect(circle.x).toBeGreaterThan(photo.x)
+  const firstLink = page.viewportSize().width < 1024 ? header.locator('.member') : header.locator('nav a').first()
+  const next = await firstLink.boundingBox()
+  expect(next.x).toBeGreaterThan(circle.x + circle.width)
+  const gap = { x: (circle.x + circle.width + next.x) / 2, y: circle.y + circle.height / 2 }
+  expect(await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y).closest('.hero')), gap)).toBe(true)
+  const mission = await page.locator('.hero h1').boundingBox()
+  expect(circle.y + circle.height).toBeLessThan(mission.y)
+  await page.evaluate(() => window.scrollTo(0, 280))
+  await expect(page.locator('.back-top')).toBeVisible()
+  expect((await logo.boundingBox()).y).toBe(circle.y)
+})
+
 test('the framed homepage tour clears the mission and restores it in place', async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => document.fonts.ready)
@@ -179,7 +210,7 @@ test('training goals narrow the directory and keep the poster linked to its trai
 
 test('branded controls, cursor, one-time reveals and centred footer', async ({ page }) => {
   await page.goto('./')
-  await expect(page.locator('.member')).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+  await expect(page.locator('.member-face > span').first()).toHaveCSS('background-color', 'rgb(255, 77, 151)')
   await expect(page.locator('.card')).toHaveCount(4)
   const footer = page.locator('footer .wrap')
   const preferences = await page.evaluate(() => ({
