@@ -114,6 +114,10 @@ test('gym tour stays on the photo and visitors can return to the wide view', asy
   await expect(tour.getByRole('button', { name: 'Tour the gym' })).toBeFocused()
   const equipment = page.locator('#equipment')
   await expect(equipment.getByRole('article')).toHaveCount(4)
+  const photos = equipment.getByRole('img')
+  await expect(photos).toHaveCount(4)
+  await photos.last().scrollIntoViewIfNeeded()
+  await expect.poll(() => photos.evaluateAll(items => items.every(img => img.naturalWidth > 0))).toBe(true)
   expect(await equipment.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
