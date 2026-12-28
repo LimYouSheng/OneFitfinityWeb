@@ -79,10 +79,14 @@ export function Header({ route }) {
   </header>
 }
 
+export function GymAddress() {
+  return <address>105 Clementi Street 12, <span>#01-26</span><br />Singapore 120105</address>
+}
+
 export function Footer() {
   return <footer><div className="wrap" ref={reveal}>
     <div className="foot-layout">
-      <div className="foot-brand"><Logo /><span>Clementi, Singapore</span></div>
+      <div className="foot-brand"><Logo /><GymAddress /></div>
       <div><h2>Explore</h2>{navigation.map(([key, label]) => <a key={key} href={url(key)}>{label}</a>)}</div>
       <div><h2>Members</h2><a href={url('member')}>Member sign-in</a><a href={url('membership') + '#plans'}>Glofox plans</a></div>
       <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href="https://www.instagram.com/onefitfinity_clementi/">Instagram <Arrow external /></a></div>
@@ -115,19 +119,23 @@ export function Visit() {
         <details><summary>How do I contact a trainer?</summary><p>Choose a trainer and select “Enquire about training” to preview the form. Sending is disabled in this draft.</p><a className="link" href={url('trainers')}>Meet the trainers <Arrow /></a></details>
         <details><summary>What equipment is there?</summary><p>Try the squat rack and cable machines for strength work, the treadmills and bikes for cardio, or battle ropes for conditioning.</p><a className="link" href={url('membership') + '#equipment'}>Inside the gym <Arrow /></a></details>
       </div>
-      <address>105 Clementi Street 12, #01-26<br />Singapore 120105</address>
+      <GymAddress />
       <a className="action" href={mapLink}>Get directions <Arrow external /></a>
     </div>
   </section>
 }
 
-export function CrossLink({ training = false }) {
-  return <a ref={reveal} className={'cross' + (training ? ' cross-training' : '')} href={url(training ? 'trainers' : 'membership')}>
-    <div className="wrap">
+export function TrainingPaths({ route }) {
+  return <section className="paths" aria-label="Ways to train" ref={reveal}>
+    <a href={route === 'membership' ? '#plans' : url('membership')}>
       <Curves />
-      <div><span className="eyebrow">{training ? 'Personal training' : 'Gym membership'}</span>
-      <h2>{training ? 'A hand with your first lift?' : 'Already have a routine?'}</h2></div>
-      <span className="action">{training ? 'Meet our trainers' : 'View memberships'} <Arrow /></span>
-    </div>
-  </a>
+      <div><h2 className="display">Gym membership</h2><p>Train at your own pace.</p></div>
+      <span className="path-arrow"><Arrow /></span>
+    </a>
+    <a href={route === 'trainers' ? '#roster-title' : url('trainers')}>
+      <Curves />
+      <div><h2 className="display">Personal training</h2><p>Work one-on-one with a coach.</p></div>
+      <span className="path-arrow"><Arrow /></span>
+    </a>
+  </section>
 }

@@ -78,15 +78,39 @@ test('the header uses the mark, the footer keeps the full logo and the homepage 
   assert.doesNotMatch(home, /class="hero-frame"/)
 })
 
-test('About tells Chau’s story in the page HTML and both training paths work without scripts', async () => {
+test('About tells Chau’s story and only Home has the opening pair of photos', async () => {
   const about = await read('about/index.html')
   assert.match(about, /Chau’s journey/)
   assert.match(about, /2014.*2016.*2018.*2020.*Today/s)
   assert.ok(about.includes('href="' + base + 'trainers/chau/"'))
-  for (const page of [about, await read('index.html')]) {
+  const home = await read('index.html')
+  for (const page of [about, home]) {
     const nav = page.match(/<nav .*?<\/nav>/s)[0]
     assert.match(nav, /About.*Gym Membership.*Personal Training/s)
-    const choices = [...page.matchAll(/<a class="choice[^"]*" href="([^"]+)"/g)]
-    assert.deepEqual(choices.map(match => match[1]), [base + 'membership/', base + 'trainers/'])
+  }
+  const choices = [...home.matchAll(/<a class="choice[^"]*" href="([^"]+)"/g)]
+  assert.deepEqual(choices.map(match => match[1]), [base + 'membership/', base + 'trainers/'])
+  assert.doesNotMatch(about, /class="choices /)
+})
+
+test('every page includes both training paths and the gym address without scripts', async () => {
+  for (const path of [...regularPages, '404.html']) {
+    const html = await read(path)
+    const banners = [...html.matchAll(/<section class="paths"[^>]*>(.*?)<\/section>/gs)]
+    assert.equal(banners.length, 1, path)
+    const banner = banners[0][1]
+    assert.ok(html.includes(banners[0][0] + '</main><footer>'), path)
+    assert.match(banner, /Gym membership.*Personal training/s)
+    const targets = [...banner.matchAll(/<a href="([^"]+)"/g)].map(match => match[1])
+    assert.deepEqual(targets, [
+      path === 'membership/index.html' ? '#plans' : base + 'membership/',
+      path === 'trainers/index.html' ? '#roster-title' : base + 'trainers/',
+    ], path)
+    for (const hash of targets.filter(target => target.startsWith('#'))) {
+      assert.ok(html.includes('id="' + hash.slice(1) + '"'), path)
+    }
+    const footer = html.match(/<footer>.*?<\/footer>/s)[0]
+    const address = footer.match(/<address>(.*?)<\/address>/s)[1].replace(/<br\s*\/?>/, ' ').replace(/<[^>]+>/g, '')
+    assert.equal(address, '105 Clementi Street 12, #01-26 Singapore 120105', path)
   }
 })

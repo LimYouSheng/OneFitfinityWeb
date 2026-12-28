@@ -1,6 +1,6 @@
 import { reveal } from './reveal'
 import { useEffect, useState } from 'react'
-import { Arrow, CrossLink, Curves } from './ui'
+import { Arrow, Curves } from './ui'
 import { base, image, url } from './site'
 
 // Topics reflect the trainers’ published introductions and qualifications.
@@ -152,29 +152,29 @@ export function Profile({ enquiry = false, trainerId, initialTrainer }) {
     if (t) document.title = (enquiry ? 'Train with ' + t.name : t.name + ' – Personal trainer in Clementi') + ' | OneFitfinity'
     else if (rows) document.title = 'Trainer unavailable | OneFitfinity'
   }, [t, enquiry, rows])
-  return <div className="profile-page wrap">
-    <a className="link" href={back ? profileUrl(t) : url('trainers')}><Arrow back /> {back ? 'Back to ' + t.name : 'All trainers'}</a>
-    {failed ? <Unavailable retry={retry} /> : !rows ? <div className={'profile-wait' + (waiting ? ' shimmer' : '')} aria-label="Loading trainer" aria-busy="true" /> :
-      !t ? <h1>This trainer profile is unavailable.</h1> :
-      enquiry ? <div className="profile enquiry">
-        <TrainerImage id={t.id} eager />
-        <div><Enquiry trainer={t} /></div>
-      </div> :
-      <article className="poster">
-        <div className="poster-photo"><TrainerImage id={t.id} eager /></div>
-        <div className="poster-copy">
-          <div className="intro-strip"><span>Talk to me, I am </span><h1>{t.name}</h1></div>
-          <p className="bio">{t.bio}</p>
-          <div ref={reveal}>
-            <h2>Personal qualifications</h2>
-            <ul>{t.qualifications.map(item => <li key={item}>{item}</li>)}</ul>
+  return <div className="profile-page">
+    <div className="page-intro">
+      <a className="link" href={back ? profileUrl(t) : url('trainers')}><Arrow back /> {back ? 'Back to ' + t.name : 'All trainers'}</a>
+    </div>
+    <div className="wrap">
+      {failed ? <Unavailable retry={retry} /> : !rows ? <div className={'profile-wait' + (waiting ? ' shimmer' : '')} aria-label="Loading trainer" aria-busy="true" /> :
+        !t ? <h1>This trainer profile is unavailable.</h1> :
+        enquiry ? <div className="profile enquiry">
+          <TrainerImage id={t.id} eager />
+          <div><Enquiry trainer={t} /></div>
+        </div> :
+        <article className="poster">
+          <div className="poster-photo"><TrainerImage id={t.id} eager /></div>
+          <div className="poster-copy">
+            <div className="intro-strip"><span>Talk to me, I am </span><h1>{t.name}</h1></div>
+            <p className="bio">{t.bio}</p>
+            <div ref={reveal}>
+              <h2>Personal qualifications</h2>
+              <ul>{t.qualifications.map(item => <li key={item}>{item}</li>)}</ul>
+            </div>
+            <a ref={reveal} className="action" href={enquiryUrl(t)}>Enquire about training <Arrow /></a>
           </div>
-          <a ref={reveal} className="action" href={enquiryUrl(t)}>Enquire about training <Arrow /></a>
-        </div>
-      </article>}
+        </article>}
+    </div>
   </div>
-}
-
-export function Trainers() {
-  return <><Roster /><CrossLink /></>
 }

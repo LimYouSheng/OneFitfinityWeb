@@ -1,19 +1,19 @@
 import Equipment from './Equipment'
 import { reveal } from './reveal'
-import { Arrow, CrossLink, Footer, GymImage, Header, PlanButton, Visit } from './ui'
-import { Profile, Roster, TrainerImage, Trainers } from './trainers'
+import { Arrow, Footer, GymAddress, GymImage, Header, PlanButton, TrainingPaths, Visit } from './ui'
+import { Profile, Roster, TrainerImage } from './trainers'
 import { BackToTop, SitePointer } from './PageControls'
 import { image, mapLink, url } from './site'
 
-function Choices({ animate = false }) {
-  return <div className="choices wrap" ref={animate ? reveal : undefined}>
+function Choices() {
+  return <div className="choices wrap">
     <a className="choice" href={url('membership')}>
       <GymImage name="gym-interior" alt="" sizes="(max-width:767px) 100vw, 84vw" />
       <span className="eyebrow">Gym membership</span>
       <h2 className="display">On my own <Arrow /></h2>
     </a>
     <a className="choice training" href={url('trainers')}>
-      <TrainerImage id="chau" eager={!animate} small />
+      <TrainerImage id="chau" eager small />
       <span className="eyebrow">Personal training</span>
       <h2 className="display">With a coach <Arrow /></h2>
     </a>
@@ -62,7 +62,6 @@ function Membership() {
       <GymPhoto />
     </section>
     <Equipment />
-    <CrossLink training />
   </>
 }
 
@@ -105,44 +104,49 @@ function About() {
         <span className="eyebrow">Visit us</span>
         <h2>OneFitfinity Clementi</h2>
         <p>Look for the blue and pink sign at Block 105. Behind the glass doors you’ll find two treadmills by the window, a squat rack along the mirrored wall and kettlebells at the back.</p>
-        <address>105 Clementi Street 12, #01-26<br />Singapore 120105</address>
+        <GymAddress />
         <a className="action" href={mapLink}>Get directions <Arrow external /></a>
       </div>
     </section>
-    <Choices animate />
   </>
 }
 
-function Member() {
-  return <section className="info wrap">
-    <span className="eyebrow">Glofox · Website preview</span>
-    <h1>Member sign-in</h1>
-    <p>The link to Glofox is coming soon. Existing members can continue to sign in through their usual Glofox app.</p>
-    <a className="action" href={url('membership')}>Explore the gym <Arrow /></a>
+function InfoPage({ label, title, children }) {
+  return <section className="info">
+    <div className="page-intro">
+      <span className="eyebrow">{label}</span>
+      <h1>{title}</h1>
+    </div>
+    <div className="wrap">{children}</div>
   </section>
 }
 
+function Member() {
+  return <InfoPage label="Glofox · Website preview" title="Member sign-in">
+    <p>The link to Glofox is coming soon. Existing members can continue to sign in through their usual Glofox app.</p>
+    <a className="action" href={url('membership')}>Explore the gym <Arrow /></a>
+  </InfoPage>
+}
+
 function Privacy() {
-  return <section className="info wrap">
-    <span className="eyebrow">Website preview</span>
-    <h1>Privacy</h1>
+  return <InfoPage label="Website preview" title="Privacy">
     <h2>Training enquiries</h2>
     <p>Use sample details to try the form. Your entries stay in the open page. The site doesn’t send them to the gym or save them to a database.</p>
     <h2 ref={reveal}>Membership</h2>
     <p>Member sign-in, registration and payments are unavailable in this preview. This site never asks for a password or payment details.</p>
     <h2 ref={reveal}>Hosting and links</h2>
     <p>GitHub Pages hosts this website and logs visitors’ IP addresses for security. Read the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> for details. Google Maps and Instagram apply their own privacy policies when you open their links.</p>
-  </section>
+  </InfoPage>
 }
 
 function Missing() {
-  return <section className="info wrap"><span className="eyebrow">404</span>
-    <h1>Page not found</h1><a className="action" href={url()}>Back to the gym <Arrow /></a>
-  </section>
+  return <InfoPage label="404" title="Page not found">
+    <a className="action" href={url()}>Back to the gym <Arrow /></a>
+  </InfoPage>
 }
 
 const screens = {
-  '': Home, trainers: Trainers, trainer: Profile, enquiry: () => <Profile enquiry />,
+  '': Home, trainers: Roster, trainer: Profile, enquiry: () => <Profile enquiry />,
   membership: Membership, about: About, member: Member, privacy: Privacy, '404': Missing,
 }
 
@@ -154,6 +158,7 @@ export default function App({ route, trainerId, initialTrainer }) {
       <Screen trainerId={trainerId} initialTrainer={initialTrainer} />
       {['', 'trainers', 'trainer', 'enquiry'].includes(route) &&
         <noscript>Turn on JavaScript to view trainer profiles and preview the enquiry form.</noscript>}
+      <TrainingPaths route={route} />
     </main>
     <Footer />
     <BackToTop />

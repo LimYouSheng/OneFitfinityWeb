@@ -119,11 +119,13 @@ test('a slow or failed roster request is confined to the trainer section and can
   await expect(page.locator('.shimmer')).toHaveCount(0)
 })
 
-test('direct routes have no sideways overflow and the navigation works by keyboard', async ({ page }) => {
-  for (const path of ['./', 'membership/', 'trainers/', 'trainers/huang-min/', 'enquiry/?trainer=huang-min', 'about/', 'member/', 'privacy/']) {
+test('direct routes start behind the floating header without sideways overflow and support keyboard navigation', async ({ page }) => {
+  for (const path of ['./', 'membership/', 'trainers/', 'trainers/huang-min/', 'enquiry/?trainer=huang-min', 'about/', 'member/', '404.html', 'privacy/']) {
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
     await expect(page.locator('h1')).toBeVisible()
+    const opening = page.locator('.hero, .plans, .directory-head, .story, .page-intro')
+    expect(await opening.evaluate(el => el.getBoundingClientRect().top + scrollY), path).toBe(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
   }
   const toggle = page.getByRole('button', { name: 'Open menu' })
@@ -275,27 +277,47 @@ test('training goals narrow the directory and keep the poster linked to its trai
   await expect(page.locator('.card strong')).toHaveText(['Alson', 'Sebastian', 'Yingni'])
   await goals.getByRole('button', { name: 'All' }).click()
   await expect(page.locator('.card')).toHaveCount(8)
-  await page.getByRole('link', { name: /Huang Min/ }).click()
+  const card = page.getByRole('link', { name: /Huang Min/ })
+  const hover = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
+  if (hover) await card.hover()
+  await expect(card).toHaveCSS('overflow', 'clip')
+  await card.click()
   await expect(page.locator('.intro-strip')).toHaveText('Talk to me, I am Huang Min')
   await expect(page.locator('.poster .bio')).toContainText('As we grow older')
-  await expect(page.getByRole('link', { name: 'Enquire about training' })).toHaveAttribute('href', /enquiry\/\?trainer=huang-min$/)
+  const enquiry = page.getByRole('link', { name: 'Enquire about training' })
+  await expect(enquiry).toHaveAttribute('href', /enquiry\/\?trainer=huang-min$/)
+  if (hover) {
+    await enquiry.hover()
+    await expect(enquiry).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(enquiry).toHaveCSS('color', 'rgb(19, 19, 26)')
+  }
 })
 
-test('membership and trainer banners respond across their full width', async ({ page }) => {
+test('each full blue panel links independently and the current path returns to its choices', async ({ page }) => {
   for (const [from, to] of [['membership', 'trainers'], ['trainers', 'membership']]) {
     await page.goto(from + '/')
     await expect(page.locator('.plans, .directory-head')).toHaveCSS('background-color', 'rgb(11, 11, 16)')
-    const banner = page.locator('a.cross')
+    const banner = page.getByRole('region', { name: 'Ways to train' })
+    const panels = banner.getByRole('link')
+    await expect(panels).toHaveCount(2)
+    const current = panels.nth(from === 'membership' ? 0 : 1)
+    const other = panels.nth(to === 'membership' ? 0 : 1)
+    await current.click()
+    await expect(page.locator(from === 'membership' ? '.plan-text > .action' : '.goals')).toBeInViewport()
     await banner.evaluate(el => el.scrollIntoView({ block: 'center' }))
     await expect(banner).toHaveCSS('opacity', '1')
-    const box = await banner.boundingBox()
-    const edge = { x: 6, y: box.height / 2 }
+    const [gym, pt] = await panels.evaluateAll(links => links.map(el => el.getBoundingClientRect().toJSON()))
+    if (page.viewportSize().width < 768) expect(pt.top).toBeGreaterThan(gym.bottom)
+    else expect(pt.top).toBe(gym.top)
+    const box = await other.boundingBox()
+    const edge = { x: to === 'membership' ? 6 : box.width - 6, y: box.height / 2 }
     if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
-      await banner.hover({ position: edge })
-      await expect(banner.locator('.action')).toHaveCSS('background-color', 'rgb(11, 11, 16)')
-      await banner.click({ position: edge })
+      await other.hover({ position: edge })
+      await expect(other.locator('.path-arrow')).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+      await expect(current.locator('.path-arrow')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await other.click({ position: edge })
     } else {
-      await banner.tap({ position: edge })
+      await other.tap({ position: edge })
     }
     await expect(page).toHaveURL(new RegExp('/' + to + '/$'))
   }
