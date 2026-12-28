@@ -1,5 +1,4 @@
 import Equipment from './Equipment'
-import GymTour from './GymTour'
 import { reveal } from './reveal'
 import { Arrow, CrossLink, Footer, GymImage, Header, PlanButton, Visit } from './ui'
 import { Profile, Roster, TrainerImage, Trainers } from './trainers'
@@ -21,11 +20,18 @@ function Choices({ animate = false }) {
   </div>
 }
 
+function GymPhoto({ children }) {
+  return <div className="hero-photo">
+    <GymImage name="gym-interior" alt="The training floor at OneFitfinity in Clementi" sizes="100vw" priority />
+    {children}
+  </div>
+}
+
 function Home() {
   return <>
     <div className="landing">
       <section className="hero">
-        <GymTour>
+        <GymPhoto>
           <div className="hero-copy">
             <h1><img src={image('logo.svg')} alt="OneFitfinity. Our mission is to get you moving." /></h1>
             <div className="hero-caption">
@@ -33,7 +39,7 @@ function Home() {
               <p className="short">Gym &amp; personal training in Clementi.</p>
             </div>
           </div>
-        </GymTour>
+        </GymPhoto>
       </section>
       <p className="path-title wrap">How do you want to train?</p>
       <Choices />
@@ -53,7 +59,7 @@ function Membership() {
         <PlanButton />
         <small>Preview only. Sign-up and payment are unavailable.</small>
       </div>
-      <GymTour />
+      <GymPhoto />
     </section>
     <Equipment />
     <CrossLink training />

@@ -33,7 +33,7 @@
   --space: clamp(48px, 5vw, 78px);
   --bar: 104px;
   --frame: clamp(24px, 2.6vw, 40px);
-  --hero-scale: .8;
+  --hero-scale: .6;
   --action-height: 54px;
   --action-text: 1rem;
   color: var(--ink);
@@ -113,10 +113,9 @@ nav a { display: flex; align-items: center; padding: 10px 20px; min-height: 44px
 nav a[aria-current] { background: var(--plum); }
 .menu, nav .arrow { display: none; }
 
-/* Keep the original heading space on About and the trainer directory. */
+/* Scale the main page headlines and the homepage wordmark together. */
 .story h1, .directory-head h1, .plan-text h1 {
   font-size: calc(var(--hero-type) * var(--hero-scale));
-  align-content: center;
 }
 
 /* Landing page */
@@ -133,15 +132,15 @@ nav a[aria-current] { background: var(--plum); }
     var(--pink) 13%, transparent 13.1% 14%, var(--pink) 14.1% 15.6%,
     transparent 15.7% 86%, var(--pink) 86.1% 87.6%, transparent 87.7% 88.7%, var(--pink) 88.8%) #000;
 }
-.hero-photo {
+.hero-photo { position: relative; overflow: hidden; background: var(--ink); }
+.hero-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero .hero-photo {
   display: grid; justify-items: center; grid-template-columns: minmax(0, 1fr);
-  /* Reserve the touch button's row even during the tour so the photo never moves. */
-  grid-template-rows: minmax(var(--bar), 1fr) auto var(--action-height) minmax(12px, 1fr);
+  grid-template-rows: minmax(var(--bar), 1fr) auto minmax(18px, 1fr);
   box-shadow: 0 0 0 1px #eeeaff33;
 }
 .hero-copy {
-  grid-row: 2; z-index: 1; display: grid; justify-items: center; text-align: center; pointer-events: none;
-  padding: 0 5px 18px; transition: opacity .18s;
+  grid-row: 2; z-index: 1; display: grid; justify-items: center; text-align: center; padding-inline: 5px;
 }
 /* Trim the transparent margins around the original logo and its mission line. */
 .hero h1 {
@@ -154,26 +153,16 @@ nav a[aria-current] { background: var(--plum); }
   max-width: 35ch; font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 600; line-height: 1.45;
   text-wrap: balance; text-shadow: 0 1px 8px #0008;
 }
-.hero .tour::after {
+.hero .hero-photo::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, #07061ae6, #0b0822b5 36%, #0b08222a 84%),
     linear-gradient(180deg, #0d0c2377, transparent, #140f296b);
-  transition: opacity .28s;
 }
-.hero:has(.close-tour) .hero-copy { opacity: 0; }
-.hero:has(.close-tour) .tour::after { opacity: .18; }
-.hero .tour-controls:has(.close-tour) { right: 12px; bottom: 12px; border: 1px solid #ffffff25; }
-.hero .tour-controls:has(.tour-start) { grid-row: 3; position: relative; inset: auto; }
-@media (orientation: landscape) and (hover: none) {
-  .hero-photo { grid-template-rows: var(--bar) auto var(--action-height) 24px; align-content: center; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero-photo { grid-template-rows: minmax(var(--bar), 1fr) auto minmax(18px, 1fr); }
-  .hero-copy { padding-bottom: 0; }
-  .hero .tour-controls:has(.tour-start) { grid-row: auto; position: absolute; inset: 0; }
-  .hero .tour-start { opacity: 0; transition: opacity .18s; }
-  .hero .tour-start:is(:hover, :focus-visible) { opacity: 1; }
-  .hero:has(.tour-start:is(:hover, :focus-visible)) .hero-copy { opacity: 0; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero .hero-photo > img { transition: transform .8s cubic-bezier(.22,.61,.36,1); }
+  .hero .hero-photo::after { transition: opacity .55s ease; }
+  .hero .hero-photo:hover > img { transform: scale(1.04); }
+  .hero .hero-photo:hover::after { opacity: .86; }
 }
 .path-title {
   display: flex; align-items: center; gap: 20px; padding-block: clamp(14px, 2.4vh, 28px);
@@ -214,32 +203,6 @@ nav a[aria-current] { background: var(--plum); }
 .choice:focus-visible { outline: 0; }
 .choice:focus-visible h2 { outline: 3px solid white; outline-offset: 4px; }
 .curves { position: absolute; z-index: -1; width: auto; height: 147%; top: -14%; right: 4%; overflow: visible; color: #5d002d; opacity: .13; pointer-events: none; transition: translate .28s; }
-/* The photo stays in the same frame while the visitor looks around. */
-.tour { position: relative; overflow: hidden; background: var(--ink); }
-.tour-frame { position: absolute; inset: 0; transform-origin: var(--tour-focus); transition: transform .55s ease, transform-origin .55s ease; }
-.tour-frame img { width: 100%; height: 100%; object-position: var(--tour-focus); transition: object-position .55s ease; }
-.tour-controls {
-  position: absolute; z-index: 2; bottom: 18px; right: 20px; display: flex; align-items: center;
-  background: var(--ink); color: white; font-size: .9rem; font-weight: 750;
-}
-.tour-controls:has(.tour-start) { inset: 0; justify-content: center; background: none; }
-.tour-controls button:not(.tour-start) { min-height: 48px; min-width: 48px; display: inline-flex; gap: 14px; padding: 0 13px; align-items: center; justify-content: center; }
-.tour-controls button:focus-visible { outline-color: white; }
-.tour-controls button:not(.tour-start):focus-visible { outline-offset: -3px; }
-.tour-controls .close-tour { background: var(--pink); color: var(--ink); }
-.tour-controls span:not(:empty) { min-width: 8.7em; text-align: center; }
-.tour-controls button:not(.tour-start) .arrow { color: var(--pink); }
-@media (hover: hover) and (pointer: fine) {
-  /* Extend the real button over the photo only for mouse users. */
-  .tour-start::before { content: ''; position: absolute; inset: 0; }
-  .tour-controls .tour-start:hover { background: var(--pink); color: var(--ink); }
-  .tour-controls button:not(.tour-start):hover { background: var(--blue); color: white; }
-}
-@media (max-width: 767px) {
-  .tour-controls { bottom: 14px; right: 14px; font-size: .83rem; }
-  .hero .tour-controls:has(.close-tour) { right: 7px; bottom: 4px; }
-  .tour-controls button:not(.tour-start) { padding: 0 10px; min-width: 44px; min-height: 44px; }
-}
 address { margin: 0 0 20px; font-weight: 750; font-style: normal; }
 
 /* Trainer directory */
@@ -260,7 +223,7 @@ address { margin: 0 0 20px; font-weight: 750; font-style: normal; }
   color: var(--pink); opacity: .46; right: -4%; height: 156%; top: -36%;
   mask-image: linear-gradient(90deg, transparent 18%, black 66%);
 }
-.directory-head .display { --hero-type: clamp(4rem, 7.9vw, 8.5rem); min-height: calc(.94 * var(--hero-type)); line-height: .94; }
+.directory-head .display { --hero-type: clamp(4rem, 7.9vw, 8.5rem); min-height: calc(.94 * var(--hero-type)); align-content: center; line-height: .94; }
 .directory-head p { margin: 24px 0 0; font-size: 1.05rem; }
 .goals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .goals button {
@@ -317,7 +280,7 @@ details .link { margin: -16px 0 10px; }
   /* Follow the height of the Home photo, capped for tall tablets. */
   display: grid; grid-template-columns: 42% 58%; min-height: min(70svh, clamp(35rem, 50vw, 50rem));
 }
-.plans > .tour, .plans::before {
+.plans > .hero-photo, .plans::before {
   grid-area: 1 / 2; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
 }
 .plans::before { content: ''; background: var(--pink); translate: -7px 0; }
@@ -340,7 +303,6 @@ details .link { margin: -16px 0 10px; }
   color: #ecebf4; text-wrap: pretty;
 }
 .plan-text small { display: block; color: #c2c1ce; max-width: 35vw; margin-top: 8px; }
-.plans .tour-controls:has(.tour-start) { padding-left: calc(var(--cut) / 2); }
 @media (hover: hover) and (pointer: fine) {
   .plan-text > .action:hover { color: var(--ink); background: white; }
 }
@@ -376,7 +338,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .story-inner { display: grid; grid-template-columns: 54% 46%; align-items: center; }
 .story-copy { padding: var(--space) 5vw var(--space) 0; }
 .story .eyebrow { color: var(--mist); }
-.story h1 { --hero-type: clamp(3.6rem, 7.9vw, 7.6rem); min-height: calc(1.88 * var(--hero-type)); line-height: .94; }
+.story h1 { --hero-type: clamp(3.6rem, 7.9vw, 7.6rem); line-height: .94; }
 .story em, .story .link { color: var(--pink); }
 .story p { max-width: 47ch; margin-top: 1.25em; font-size: clamp(1rem, 1.35vw, 1.22rem); line-height: 1.65; }
 .story .link { margin-top: 18px; }
@@ -530,10 +492,10 @@ footer .arrow { width: 1em; }
   .arrival svg > g { color: #9297ff; animation-delay: .14s; }
   .arrival svg > :nth-child(4) { animation-delay: .21s; }
   .arrival svg > :nth-child(5) { animation-delay: .28s; }
-  [data-arrival] .hero .tour-frame img { animation-delay: .46s; }
+  [data-arrival] .hero .hero-photo > img { animation-delay: .46s; }
   [data-arrival] .landing .choice img { animation-delay: .75s; }
   [data-arrival] .landing .choice .arrow { animation-delay: 1.11s; }
-  .hero .tour-frame img { animation: settle .72s cubic-bezier(.22,.61,.36,1) backwards; }
+  .hero .hero-photo > img { animation: settle .72s cubic-bezier(.22,.61,.36,1) backwards; }
   .landing .choice img { animation: light-up .46s ease-out .32s backwards; }
   .landing .choice .arrow { animation: point .34s ease-out .68s backwards; }
   [data-reveal="waiting"]:not(:focus-within) { opacity: 0; }
@@ -592,7 +554,7 @@ footer .arrow { width: 1em; }
   .wide { display: none; }
   .short { display: block; }
   .landing { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
-  .hero .tour::after {
+  .hero .hero-photo::after {
     background: linear-gradient(180deg, #0e0c2040, #0e0c20d9 36%, #0e0c20db 65%, #0e0c2040);
   }
   .path-title { font-size: clamp(1rem, 4.6vw, 1.5rem); gap: 12px; padding-block: 15px; }
@@ -632,12 +594,10 @@ footer .arrow { width: 1em; }
     --cut: 7vw; grid-template-columns: 1fr;
     grid-template-rows: minmax(clamp(185px, 53vw, 320px), 1fr) auto; min-height: min(70svh, 46rem);
   }
-  .plans > .tour, .plans::before {
+  .plans > .hero-photo, .plans::before {
     grid-area: 1 / 1; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
   }
   .plans::before { translate: 0 5px; }
-  .plans .tour-controls:has(.close-tour) { bottom: calc(var(--cut) + 12px); }
-  .plans .tour-controls:has(.tour-start) { padding: var(--bar) 0 var(--cut); }
   .plan-text { grid-area: 2 / 1; margin: 0; padding: 18px var(--edge) 24px; }
   .directory-head .eyebrow { margin-bottom: 15px; }
   .plan-text > .eyebrow { margin-bottom: 10px; }
@@ -647,10 +607,11 @@ footer .arrow { width: 1em; }
   .equipment-grid { margin-top: 26px; }
   .equipment h3 { margin: 18px 0 10px; }
   .story-inner { grid-template-columns: 1fr; }
-  .story-photo { margin-inline: calc(-1 * var(--edge)); grid-row: 1; height: min(77vw, 380px); border-bottom: 5px solid var(--pink); }
+  .story-photo { margin-inline: calc(-1 * var(--edge)); grid-row: 1; height: min(64vw, 320px); border-bottom: 5px solid var(--pink); }
   .story-photo img { object-position: 50% 39%; }
   .story h1 { --hero-type: clamp(3rem, 15vw, 5.2rem); }
-  .story-copy { padding: 28px 0; }
+  .story-copy { padding: 24px 0; }
+  .story p { margin-top: 1em; }
   .journey ol { grid-template-columns: 1fr; margin: 24px 0 0 6px; }
   .journey li { border-top: 0; border-left: 2px solid var(--blue); padding: 0 0 24px 22px; }
   .journey li::before { top: 0; left: -7px; }
@@ -706,7 +667,6 @@ footer .arrow { width: 1em; }
   :root { --frame: 16px; --bar: 70px; }
   .path-title { padding-block: 11px; }
   .hero-caption { margin-top: 12px; }
-  .hero-copy { padding-bottom: 10px; }
 }
 @media (max-width: 359px) {
   .cards, .featured .cards { grid-template-columns: 1fr; }
@@ -721,7 +681,5 @@ footer .arrow { width: 1em; }
   :root { --bar: 64px; --frame: 16px; }
   .home-mast .mast-inner { width: calc(100% - 2 * var(--frame) - 12px); }
   .member-face { font-size: .75rem; }
-  .hero .tour-controls:has(.close-tour) { inset-inline: 0; bottom: 0; }
-  .hero .tour-controls span:not(:empty) { flex: 1; min-width: 0; }
   .legal { padding-bottom: 18px; }
 }
