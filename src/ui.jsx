@@ -25,7 +25,9 @@ export function Curves() {
 function Logo({ compact = false }) {
   return <a href={url()} className="logo" aria-label="OneFitfinity home">
     {compact
-      ? <img src={image('mark.svg')} width="64" height="64" alt="OneFitfinity" />
+      ? <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64">
+          <use href={image('mark.svg?header#symbol')} />
+        </svg>
       : <img src={image('logo.svg')} width="138" height="83" alt="OneFitfinity" />}
   </a>
 }

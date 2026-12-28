@@ -61,10 +61,13 @@ test('public copy and photos only, pre-rendered profile pages work without JavaS
 })
 
 test('the header uses the mark, the footer keeps the full logo and the homepage presents the mission once', async () => {
+  const mark = await read('images/mark.svg')
+  const symbol = mark.match(/<g id="symbol">.*?<\/g>/s)[0]
+  assert.doesNotMatch(symbol, /<rect/)
   for (const path of [...regularPages, '404.html']) {
     const html = await read(path)
     const header = html.match(/<header\b.*?<\/header>/s)[0]
-    assert.ok(header.includes(base + 'images/mark.svg'), path)
+    assert.ok(header.includes(base + 'images/mark.svg?header#symbol'), path)
     assert.ok(!header.includes(base + 'images/logo.svg'), path)
     assert.ok(html.match(/<footer\b.*?<\/footer>/s)[0].includes(base + 'images/logo.svg'), path)
     assert.ok(html.includes('© 2027 OneFitfinity. All rights reserved.'), path)
