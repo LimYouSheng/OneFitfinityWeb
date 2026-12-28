@@ -1,42 +1,91 @@
 [
   {
-    "id": "alan", "name": "Alan", "focus": "Sustainable fitness",
-    "bio": "Alan has been a personal trainer since 1996. His easy-going approach makes room for exercise in your current routine, without demanding drastic lifestyle changes. He also teaches self-defence.",
-    "qualifications": ["Certified Weight Loss Specialist", "Self-myofascial release certification", "ACE-approved Advanced Muscle and Strength Development", "Krav Maga Instructor Levels 1 and 2"]
+    "id": "alan",
+    "name": "Alan",
+    "focus": "Sustainable fitness",
+    "bio": "I began my journey as a personal trainer in 1996 and have since helped many clients achieve their fitness goals. I'm an easy-going trainer who believes in creating sustainable, fun programs without demanding drastic lifestyle changes—all you have to do is show up! I'm also a certified self-defense instructor. See you at OneFitfinity Clementi!",
+    "qualifications": [
+      "Certified Weight Loss Specialist",
+      "Self-myofascial release certification",
+      "ACE-approved Advanced Muscle and Strength Development",
+      "Krav Maga Instructor Levels 1 and 2"
+    ]
   },
   {
-    "id": "alson", "name": "Alson", "focus": "Strength and mobility",
-    "bio": "Alson helps people build functional strength and improve mobility. His personalised workouts make training enjoyable and sustainable so you can stay active and take on new adventures.",
-    "qualifications": ["NCSF Certified Personal Trainer", "ACE Senior Training Specialist"]
+    "id": "alson",
+    "name": "Alson",
+    "focus": "Strength and mobility",
+    "bio": "I help everyday people build functional strength and improve mobility. My passion is making fitness enjoyable and sustainable, promoting overall well-being through personalized strength training. I believe staying active leads to a more adventurous life. I look forward to training with you!",
+    "qualifications": [
+      "NCSF Certified Personal Trainer",
+      "ACE Senior Training Specialist"
+    ]
   },
   {
-    "id": "chau", "name": "Chau", "focus": "Healthy habits",
-    "bio": "Chau wants you to enjoy exercise enough to keep coming back. Seeing clients grow stronger and become more confident in how they move is what makes coaching rewarding for her.",
-    "qualifications": ["ACE Certified Personal Trainer", "Senior Fitness Specialist Program", "Youth Fitness Specialist Program", "Nutrition Coaching – Changing Habits, Not Diets", "Lower Back Health Begins with the Core", "Multi-level Teaching Strategies for Group Instructors", "Prenatal and Postnatal Program"]
+    "id": "chau",
+    "name": "Chau",
+    "focus": "Healthy habits",
+    "bio": "For me, any trainer can diet and exercise someone to short term weight loss. It takes a skilled and passionate coach to get someone falling in love with fitness to create enduring lifestyle change and lasting results. Seeing my members, my clients, get stronger, more confident in their movement of exercise - it gives me a great sense of satisfaction.",
+    "qualifications": [
+      "ACE Certified Personal Trainer",
+      "Senior Fitness Specialist Program",
+      "Youth Fitness Specialist Program",
+      "Nutrition Coaching – Changing Habits, Not Diets",
+      "Lower Back Health Begins with the Core",
+      "Multi-level Teaching Strategies for Group Instructors",
+      "Prenatal and Postnatal Program"
+    ]
   },
   {
-    "id": "huang-min", "name": "Huang Min", "focus": "Strength as you age",
-    "bio": "Huang Min helps people keep their strength as they grow older. Her coaching focuses on maintaining muscle and the everyday movements that support an active, independent life.",
-    "qualifications": ["ACE Certified Personal Trainer", "ACE Corrective Exercise Specialist Program", "Strength Coach Certified", "Sport Nutrition Certified"]
+    "id": "huang-min",
+    "name": "Huang Min",
+    "focus": "Strength as you age",
+    "bio": "Strength training is not just for young people. As we grow older, it is ever important to maintain our muscles in order to retain our strength and support bodily functions. I want to help people understand that exercising is not just about training for big muscles; it is also about reducing the risk of conditions such as sarcopenia and osteoporosis in older adults. It is my mission to help my clients to improve their quality of life through keeping fit and aiding them to age gracefully.",
+    "qualifications": [
+      "ACE Certified Personal Trainer",
+      "ACE Corrective Exercise Specialist Program",
+      "Strength Coach Certified",
+      "Sport Nutrition Certified"
+    ]
   },
   {
-    "id": "sebastian", "name": "Sebastian", "focus": "Balance and mobility",
-    "bio": "Sebastian coaches people at every stage of life. He helps older adults practise balance and build strength for everyday tasks, and younger clients develop healthy habits early.",
-    "qualifications": ["NCSF Certified Personal Trainer"]
+    "id": "sebastian",
+    "name": "Sebastian",
+    "focus": "Balance and mobility",
+    "bio": "A Personal trainer dedicated to helping people move and feel better at every stage of life — with a keen interest in supporting older adults through functional fitness, balance, and independence; younger clients in building healthy habits early. My goal is simple: to help you get stronger, fitter, and more confident, one step at a time.",
+    "qualifications": [
+      "NCSF Certified Personal Trainer"
+    ]
   },
   {
-    "id": "synn", "name": "Synn", "focus": "Fitness for busy lives",
-    "bio": "Synn knows how hard it can be to fit exercise around a busy life. She aims to make each workout enjoyable and stress-free, giving you something to look forward to as you work towards your goals.",
-    "qualifications": ["NCSF Certified Personal Trainer", "ACE Senior Training Specialist"]
+    "id": "synn",
+    "name": "Synn",
+    "focus": "Fitness for busy lives",
+    "bio": "I'm passionate about helping others reach peak physical fitness. Balancing fitness with a busy life can be challenging, but it's always rewarding. I believe exercise should be fun and stress-free, and I'll do everything I can to make your workouts enjoyable and something you look forward to. See you at OneFitfinity Clementi!",
+    "qualifications": [
+      "NCSF Certified Personal Trainer",
+      "ACE Senior Training Specialist"
+    ]
   },
   {
-    "id": "vickee", "name": "Vickee", "focus": "Strength and wellbeing",
-    "bio": "Vickee helps clients build strength, move better and improve their health. Her goal is for you to enjoy life with more energy and confidence at every stage.",
-    "qualifications": ["ACE Certified Personal Trainer"]
+    "id": "vickee",
+    "name": "Vickee",
+    "focus": "Strength and wellbeing",
+    "bio": "Fitness is more than looking good-it’s about living well. My mission is to help people build strength, move better, and improve their health so they can enjoy life with greater energy and confidence at every stage of life.",
+    "qualifications": [
+      "ACE Certified Personal Trainer"
+    ]
   },
   {
-    "id": "yingni", "name": "Yingni", "focus": "Everyday strength",
-    "bio": "Yingni believes fitness is for everyone, whatever your age or starting point. Whether you’re carrying groceries, lifting your child or climbing stairs, she helps you develop strength you can use beyond the gym.",
-    "qualifications": ["NCSF Certified Personal Trainer", "Certified Yoga Teacher", "Hip and Mobility Alignment Yoga", "Certified Pre-natal Yoga Courses"]
+    "id": "yingni",
+    "name": "Yingni",
+    "focus": "Everyday strength",
+    "bio": "Fitness is for everyone, no matter your starting point or age! I believe strength training is about building a body that moves well and feels great in everyday life. Whether it’s carrying groceries, lifting your child or climbing stairs, my goal is to help you develop strength that serves you beyond the gym. After all, true health is about having the freedom and energy to say “yes” to everything life has to offer even as we age.",
+    "qualifications": [
+      "NCSF Certified Personal Trainer",
+      "Certified Yoga Teacher",
+      "Hip and Mobility Alignment Yoga",
+      "Certified Pre-natal Yoga Courses"
+    ]
   }
 ]

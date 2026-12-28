@@ -1,7 +1,7 @@
 export const base = import.meta.env.BASE_URL
 export const url = (slug = '') => base + (slug ? slug + '/' : '')
 export const image = file => base + 'images/' + file
-export const mapLink = 'https://www.google.com/maps/search/?api=1&query=OneFitfinity+Clementi+Singapore'
+export const mapLink = 'https://www.google.com/maps/search/?api=1&query=OneFitfinity+105+Clementi+Street+12+Singapore+120105'
 export const pages = {
   '': ['Gym and personal training in Clementi', 'See the gym floor, compare ways to train and meet the personal trainers at OneFitfinity in Clementi, Singapore.'],
   membership: ['Gym membership', 'Explore the strength and cardio equipment at our Clementi gym and learn about membership.'],

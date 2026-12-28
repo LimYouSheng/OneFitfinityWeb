@@ -28,7 +28,7 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   await page.evaluate(() => document.fonts.ready)
   const buttonStyle = el => {
     const style = getComputedStyle(el)
-    return [style.height, style.fontSize, style.fontWeight, style.borderRadius]
+    return [style.height, style.fontSize, style.fontWeight, style.borderRadius, style.backgroundColor, style.color]
   }
   expect(await member.evaluate(buttonStyle)).toEqual(await plans.evaluate(buttonStyle))
   await plans.click()
@@ -97,4 +97,69 @@ test('direct routes have no sideways overflow and the navigation works by keyboa
   }
   await page.locator('nav').getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about\/$/)
+})
+
+test('gym tour stays on the photo and visitors can return to the wide view', async ({ page }) => {
+  await page.goto('membership/')
+  const tour = page.getByRole('group', { name: 'Explore the gym' })
+  await tour.getByRole('button', { name: 'Tour the gym' }).click()
+  await expect(tour).toContainText('Cardio')
+  await tour.getByRole('button', { name: 'Next view' }).click()
+  await expect(tour).toContainText('Squat rack')
+  await tour.getByRole('button', { name: 'Next view' }).click()
+  await expect(tour).toContainText('Cable machines')
+  await tour.getByRole('button', { name: 'Previous view' }).click()
+  await expect(tour).toContainText('Squat rack')
+  await page.keyboard.press('Escape')
+  await expect(tour.getByRole('button', { name: 'Tour the gym' })).toBeFocused()
+  const equipment = page.locator('#equipment')
+  await expect(equipment.getByRole('article')).toHaveCount(4)
+  expect(await equipment.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+})
+
+test('training goals narrow the directory and keep the poster linked to its trainer', async ({ page }) => {
+  await page.goto('trainers/')
+  await expect(page.locator('.card')).toHaveCount(8)
+  const goals = page.getByRole('group', { name: 'Training goals' })
+  await goals.getByRole('button', { name: 'Improve mobility' }).click()
+  await expect(page.locator('.card strong')).toHaveText(['Alson', 'Sebastian', 'Yingni'])
+  await goals.getByRole('button', { name: 'All' }).click()
+  await expect(page.locator('.card')).toHaveCount(8)
+  await page.getByRole('link', { name: /Huang Min/ }).click()
+  await expect(page.locator('.intro-strip')).toHaveText('Talk to me, I am Huang Min')
+  await expect(page.locator('.poster .bio')).toContainText('As we grow older')
+  await expect(page.getByRole('link', { name: 'Enquire about training' })).toHaveAttribute('href', /enquiry\/\?trainer=huang-min$/)
+})
+
+test('branded controls, cursor, one-time reveals and centred footer', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.member')).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+  await expect(page.locator('.card')).toHaveCount(4)
+  const footer = page.locator('footer .wrap')
+  const preferences = await page.evaluate(() => ({
+    pointer: matchMedia('(hover: hover) and (pointer: fine)').matches,
+    motion: matchMedia('(prefers-reduced-motion: no-preference)').matches,
+  }))
+  if (preferences.pointer) {
+    await expect(page.locator('body')).toHaveCSS('cursor', /pointer-(?!active-)[^"]+\.svg.*auto/)
+    await expect(page.locator('.member svg')).toHaveCSS('cursor', /pointer-active-.*\.svg.*pointer/)
+    await expect(page.locator('.card-photo').first()).toHaveCSS('cursor', /pointer-active-.*\.svg.*pointer/)
+  } else {
+    await expect(page.locator('.card-photo').first()).not.toHaveCSS('cursor', /url\(/)
+  }
+  if (preferences.motion) await expect(footer).toHaveAttribute('data-reveal', 'waiting')
+  else await expect(page.locator('[data-reveal]')).toHaveCount(0)
+  await footer.scrollIntoViewIfNeeded()
+  await expect(footer).toHaveCSS('opacity', '1')
+  if (preferences.motion) {
+    await expect(footer).toHaveAttribute('data-reveal', 'entered')
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(footer).toHaveAttribute('data-reveal', 'entered')
+  }
+  const offset = await page.locator('.legal').evaluate(el => {
+    const first = el.firstElementChild.getBoundingClientRect()
+    const last = el.lastElementChild.getBoundingClientRect()
+    return Math.abs(first.left + last.right - document.documentElement.clientWidth)
+  })
+  expect(offset).toBeLessThan(2)
 })

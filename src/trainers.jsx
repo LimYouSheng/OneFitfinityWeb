@@ -1,7 +1,15 @@
+import { reveal } from './reveal'
 import { useEffect, useState } from 'react'
 import { Arrow, CrossLink } from './ui'
 import { base, image, url } from './site'
 
+// Topics reflect the trainers’ published introductions and qualifications.
+const goals = {
+  'Build strength': ['alan', 'alson', 'huang-min', 'sebastian', 'vickee', 'yingni'],
+  'Improve mobility': ['alson', 'sebastian', 'yingni'],
+  'Start a routine': ['alan', 'chau', 'synn', 'sebastian'],
+  'Stay active as I age': ['alson', 'chau', 'huang-min', 'sebastian', 'synn'],
+}
 const featured = ['alan', 'yingni', 'huang-min', 'alson']
 
 // Pages uses an approved public snapshot. Replace the source with the public API before launch.
@@ -71,21 +79,32 @@ const enquiryUrl = t => url('enquiry') + '?trainer=' + encodeURIComponent(t.id)
 
 export function Roster({ home = false }) {
   const { rows, failed, waiting, retry } = useRoster()
-  const people = !home || !rows ? rows : [...rows].sort((a,b) => {
+  const [goal, setGoal] = useState('All')
+  const matches = goals[goal] ? rows?.filter(t => goals[goal].includes(t.id)) : rows
+  const people = !home || !rows ? matches : [...rows].sort((a,b) => {
     const order = id => featured.includes(id) ? featured.indexOf(id) : featured.length
     return order(a.id) - order(b.id)
   }).slice(0,4)
   const Heading = home ? 'h2' : 'h1'
   return <section className={'roster wrap ' + (home ? 'featured' : 'directory')} aria-labelledby="roster-title">
-    <span className="eyebrow">Personal training</span>
-    <div className="section-title">
-      <Heading id="roster-title" className="display">Meet the trainers</Heading>
-      {home && <a className="link" href={url('trainers')}>View all <span>trainers</span> <Arrow /></a>}
+    <div ref={reveal}>
+      <span className="eyebrow">Personal training</span>
+      <div className="section-title">
+        <Heading id="roster-title" className="display">{home ? 'Meet the trainers' : 'Talk to us.'}</Heading>
+        {home && <a className="link" href={url('trainers')}>View all <span>trainers</span> <Arrow /></a>}
+      </div>
+      {!home && <>
+        <p>What would you like to work on? Pick a goal, then meet the trainers in their own words.</p>
+        <div className="goals" role="group" aria-label="Training goals">
+          {['All', ...Object.keys(goals)].map(label =>
+            <button key={label} aria-pressed={label === goal} onClick={() => setGoal(label)}>{label}</button>)}
+        </div>
+        <span role="status" className="sr-only">{people && people.length + ' trainers'}</span>
+      </>}
     </div>
-    {!home && <p>Choose a trainer to explore their approach, qualifications and enquiry form.</p>}
     {failed || people?.length === 0 ? <Unavailable retry={failed ? retry : null} /> :
       <div className="cards" aria-busy={!people}>
-        {people ? people.map((t,i) => <a key={t.id} className="card" href={profileUrl(t)}>
+        {people ? people.map((t,i) => <a key={t.id} ref={reveal} className="card" href={profileUrl(t)}>
           <div className="card-photo"><TrainerImage trainer={t} small eager={i < 4} /></div>
           <div className="card-text"><strong>{t.name}</strong><Arrow /><span>{t.focus}</span></div>
         </a>) : Array.from({length:home ? 4 : 8},(_,i) =>
@@ -134,17 +153,22 @@ export function Profile({ enquiry = false, trainerId, initialTrainer }) {
     <a className="link" href={back ? profileUrl(t) : url('trainers')}><Arrow back /> {back ? 'Back to ' + t.name : 'All trainers'}</a>
     {failed ? <Unavailable retry={retry} /> : !rows ? <div className={'profile-wait' + (waiting ? ' shimmer' : '')} aria-label="Loading trainer" aria-busy="true" /> :
       !t ? <h1>This trainer profile is unavailable.</h1> :
-      <div className={'profile' + (enquiry ? ' enquiry' : '')}>
+      enquiry ? <div className="profile enquiry">
         <TrainerImage trainer={t} eager />
-        <div>{enquiry ? <Enquiry trainer={t} /> : <>
-          <span className="eyebrow">Personal trainer</span>
-          <h1 className="display">{t.name}</h1>
+        <div><Enquiry trainer={t} /></div>
+      </div> :
+      <article className="poster">
+        <div className="poster-photo"><TrainerImage trainer={t} eager /></div>
+        <div className="poster-copy">
+          <div className="intro-strip"><span>Talk to me, I am </span><h1>{t.name}</h1></div>
           <p className="bio">{t.bio}</p>
-          <h2>Qualifications</h2>
-          <ul>{t.qualifications.map(item => <li key={item}>{item}</li>)}</ul>
-          <a className="action" href={enquiryUrl(t)}>Enquire about training <Arrow /></a>
-        </>}</div>
-      </div>}
+          <div ref={reveal}>
+            <h2>Personal qualifications</h2>
+            <ul>{t.qualifications.map(item => <li key={item}>{item}</li>)}</ul>
+          </div>
+          <a ref={reveal} className="action" href={enquiryUrl(t)}>Enquire about training <Arrow /></a>
+        </div>
+      </article>}
   </div>
 }
 

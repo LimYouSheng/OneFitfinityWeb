@@ -1,3 +1,4 @@
+import { reveal } from './reveal'
 import { useEffect, useRef, useState } from 'react'
 import { image, mapLink, url } from './site'
 
@@ -7,23 +8,17 @@ export function Arrow({ external = false, back = false }) {
   </svg>
 }
 
-export function GymImage({ name, alt, sizes, priority = false, className }) {
-  return <img alt={alt} className={className} src={image(name + '-780.webp')}
+export function GymImage({ name, alt, sizes, priority = false, className, animate = false }) {
+  return <img ref={animate ? reveal : undefined} alt={alt} className={className} src={image(name + '-780.webp')}
     srcSet={`${image(name + '-780.webp')} 780w, ${image(name + '-1520.webp')} 1520w`}
     sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
 }
 
-export function Movement({ stretch = false }) {
-  return <svg aria-hidden="true" className="figure" viewBox="0 0 240 240" fill="currentColor">
-    {stretch ? <>
-      <circle cx="104" cy="60" r="17" />
-      <path d="M37 39C122-8 186 51 169 123C165 140 137 140 136 119C133 89 149 30 37 39ZM45 175C53 113 96 81 140 83C165 84 155 105 138 105C97 105 67 127 45 175ZM22 183C54 188 97 165 122 125C136 103 161 101 169 121C184 160 193 184 226 205C177 196 156 163 145 148C116 183 70 200 22 183Z" />
-      <path d="M190 84Q184 44 151 24M207 75Q202 50 190 37" stroke="currentColor" strokeWidth="3" fill="none" />
-    </> : <>
-      <circle cx="136" cy="55" r="17" />
-      <path d="M25 55C56 72 82 81 116 77C161 73 193 42 213 6C207 45 178 73 148 92C124 107 125 129 107 141C97 145 81 132 87 119C92 108 95 103 101 99C72 95 38 82 25 55ZM7 186C54 178 65 149 89 127C117 101 155 96 185 105C201 110 201 123 195 139C189 157 176 174 164 187C171 157 174 143 174 132C154 126 128 132 105 150C76 174 49 192 7 186Z" />
-      <path d="M32 166Q50 160 60 147M37 151L51 140" stroke="currentColor" strokeWidth="3" fill="none"/>
-    </>}
+export function Curves() {
+  return <svg aria-hidden="true" className="curves" viewBox="0 0 240 240" fill="none" stroke="currentColor" strokeWidth="3">
+    {Array.from({ length: 13 }, (_, i) =>
+      <path key={i} d="M-8 260C-20 65 213 220 204 -10L204 -80" transform={`translate(${i * 8 - 20} ${i * 3 - 15})`} />
+    )}
   </svg>
 }
 
@@ -79,7 +74,7 @@ export function Header({ route }) {
 }
 
 export function Footer() {
-  return <footer><div className="wrap">
+  return <footer><div className="wrap" ref={reveal}>
     <div className="foot-layout">
       <div className="foot-brand"><Logo /><span>Clementi, Singapore</span></div>
       <div><h2>Explore</h2><a href={url('membership')}>Gym Membership</a><a href={url('trainers')}>Personal Training</a><a href={url('about')}>About</a></div>
@@ -105,26 +100,27 @@ export function PlanButton() {
 
 export function Visit() {
   return <section className="visit" aria-labelledby="visit-title">
-    <GymImage name="storefront-angle" alt="The glass entrance and illuminated OneFitfinity sign in Clementi" sizes="(max-width: 760px) 100vw, 45vw" />
-    <div className="visit-text">
+    <GymImage animate name="storefront-angle" alt="The glass entrance and illuminated OneFitfinity sign in Clementi" sizes="(max-width: 760px) 100vw, 45vw" />
+    <div className="visit-text" ref={reveal}>
       <span className="eyebrow">OneFitfinity Clementi</span>
       <h2 className="display" id="visit-title">First visit?</h2>
       <div className="answers">
         <details open><summary>Where can I see prices?</summary><p>Glofox lists current membership prices and terms for our Clementi gym.</p><a className="link" href={url('membership') + '#plans'}>Explore memberships <Arrow /></a></details>
         <details><summary>How do I contact a trainer?</summary><p>Choose a trainer and select “Enquire about training” to preview the form. Sending is disabled in this draft.</p><a className="link" href={url('trainers')}>Meet the trainers <Arrow /></a></details>
-        <details><summary>What equipment is there?</summary><p>Use the free weights, squat racks and cable machines for strength work, or try the treadmills and bikes for cardio.</p></details>
+        <details><summary>What equipment is there?</summary><p>Try the squat rack and cable machines for strength work, the treadmills and bikes for cardio, or battle ropes for conditioning.</p><a className="link" href={url('membership') + '#equipment'}>Inside the gym <Arrow /></a></details>
       </div>
+      <address>105 Clementi Street 12, #01-26<br />Singapore 120105</address>
       <a className="action" href={mapLink}>Get directions <Arrow external /></a>
     </div>
   </section>
 }
 
 export function CrossLink({ training = false }) {
-  return <aside className={'cross' + (training ? ' cross-training' : '')}>
+  return <aside ref={reveal} className={'cross' + (training ? ' cross-training' : '')}>
     <div className="wrap">
-      <Movement stretch={training} />
+      <Curves />
       <div><span className="eyebrow">{training ? 'Personal training' : 'Gym membership'}</span>
-      <h2>{training ? 'Want some guidance?' : 'Prefer to train solo?'}</h2></div>
+      <h2>{training ? 'A hand with your first lift?' : 'Already have a routine?'}</h2></div>
       <a className="action" href={url(training ? 'trainers' : 'membership')}>{training ? 'Meet our trainers' : 'View memberships'} <Arrow /></a>
     </div>
   </aside>

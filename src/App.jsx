@@ -1,24 +1,27 @@
-import { Arrow, CrossLink, Footer, GymImage, Header, Movement, PlanButton, Visit } from './ui'
+import Equipment from './Equipment'
+import GymTour from './GymTour'
+import { reveal } from './reveal'
+import { Arrow, CrossLink, Footer, GymImage, Header, Curves, PlanButton, Visit } from './ui'
 import { Profile, Roster, Trainers } from './trainers'
 import { mapLink, url } from './site'
 
 function Choices() {
   return <div className="choices wrap">
-    <a className="choice" href={url('membership')}>
-      <Movement />
+    <a ref={reveal} className="choice" href={url('membership')}>
+      <Curves />
       <div>
         <h2>Gym membership</h2>
-        <p className="wide">Explore the gym and view plans on Glofox.</p>
+        <p className="wide">Walk the floor. Find your plan on Glofox.</p>
         <p className="short">See the gym and explore plans.</p>
       </div>
       <span className="disc"><Arrow /></span>
     </a>
-    <a className="choice training" href={url('trainers')}>
-      <Movement stretch />
+    <a ref={reveal} className="choice training" href={url('trainers')}>
+      <Curves />
       <div>
         <h2>Personal training</h2>
-        <p className="wide">Choose a trainer and preview an enquiry.</p>
-        <p className="short">Meet the team and enquire.</p>
+        <p className="wide">Get to know the people behind the coaching.</p>
+        <p className="short">Get to know our trainers.</p>
       </div>
       <span className="disc"><Arrow /></span>
     </a>
@@ -29,14 +32,11 @@ function Home() {
   return <>
     <div className="landing">
       <section className="hero">
-        <div className="hero-photo">
-          <GymImage name="gym-interior" alt="The training floor at OneFitfinity, with free weights, racks and cardio machines" sizes="(max-width:767px) 100vw, 54vw" priority />
-        </div>
+        <div className="hero-photo"><GymTour /></div>
         <div className="wrap">
-          <span className="eyebrow">OneFitfinity <span>/</span> Singapore</span>
-          <h1 className="display">Your gym in <em>Clementi.</em></h1>
-          <p className="wide">Train on your own or work one-to-one with a personal trainer.</p>
-          <p className="short">Train solo or with a personal trainer.</p>
+          <h1 className="display"><span className="eyebrow">Our mission is to</span>Get you <em>moving.</em></h1>
+          <p className="wide">Your neighbourhood gym and personal trainers at Block 105, Clementi Street 12.</p>
+          <p className="short">Gym &amp; personal training in Clementi.</p>
         </div>
       </section>
       <Choices />
@@ -49,24 +49,17 @@ function Home() {
 function Membership() {
   return <>
     <section className="plans" id="plans">
-      <div className="plan-text">
-        <Movement />
+      <div className="plan-text" ref={reveal}>
+        <Curves />
         <span className="eyebrow">Gym membership</span>
-        <h1 className="display">Train in<br />Clementi.</h1>
-        <p>Choose a plan that fits your routine. Check current prices and terms on Glofox before you join.</p>
+        <h1 className="display">Train at your<br />own pace.</h1>
+        <p>Start with a walk on the treadmill or head straight for the squat rack. Take a look around our Clementi gym, then compare plans on Glofox.</p>
         <PlanButton />
         <small>Preview only. Sign-up and payment are unavailable.</small>
       </div>
-      <GymImage name="gym-interior" alt="Strength and cardio equipment in the Clementi gym" sizes="(max-width:767px) 100vw, 52vw" priority />
+      <GymTour />
     </section>
-    <section className="inside wrap">
-      <h2 className="eyebrow">Inside the gym</h2>
-      <div>
-        <article><h3>Strength</h3><p>Build up your lifts with squat racks and cable machines.</p></article>
-        <article><h3>Cardio</h3><p>Warm up on the treadmill or get your heart rate up on a bike.</p></article>
-        <article><h3>Free weights</h3><p>Choose from dumbbells, barbells and kettlebells.</p></article>
-      </div>
-    </section>
+    <Equipment />
     <CrossLink training />
   </>
 }
@@ -75,10 +68,11 @@ function About() {
   return <>
     <section className="about wrap">
       <GymImage name="storefront-front" alt="OneFitfinity’s glass storefront and sign in Clementi" sizes="(max-width:767px) 95vw, 42vw" priority />
-      <div>
+      <div ref={reveal}>
         <span className="eyebrow">About us</span>
         <h1>OneFitfinity<br />Clementi</h1>
-        <p>Our mission is to get you moving. Train at your own pace with free weights, machines and cardio equipment, or work alongside a personal trainer.</p>
+        <p>Look for the blue and pink sign at Block 105. Behind the glass doors you’ll find two treadmills by the window, a squat rack along the mirrored wall and kettlebells at the back.</p>
+        <address>105 Clementi Street 12, #01-26<br />Singapore 120105</address>
         <a className="action" href={mapLink}>Get directions <Arrow external /></a>
       </div>
     </section>
@@ -101,9 +95,9 @@ function Privacy() {
     <h1>Privacy</h1>
     <h2>Training enquiries</h2>
     <p>Use sample details to try the form. Your entries stay in the open page. The site doesn’t send them to the gym or save them to a database.</p>
-    <h2>Membership</h2>
+    <h2 ref={reveal}>Membership</h2>
     <p>Member sign-in, registration and payments are unavailable in this preview. This site never asks for a password or payment details.</p>
-    <h2>Hosting and links</h2>
+    <h2 ref={reveal}>Hosting and links</h2>
     <p>GitHub Pages hosts this website and logs visitors’ IP addresses for security. Read the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> for details. Google Maps and Instagram apply their own privacy policies when you open their links.</p>
   </section>
 }

@@ -32,3 +32,10 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 - Confirm the gym’s membership and member access destinations. Connect the enquiry service, review privacy wording and verify contact links.
 - Set the production origin and base path, verify canonical links and remove the preview indexing restriction on the final domain. Keep temporary deployments out of search results.
 - Retain font licences in the published credits directory.
+
+## Public content and interaction
+
+- The mission line comes from the storefront, logo and [Clementi Instagram profile](https://www.instagram.com/onefitfinity_clementi/). The first-person introductions follow the eight supplied R4 trainer posters. The brand spelling and a typo in the text about sarcopenia have been corrected.
+- The training goal filters group the published bios and qualifications for browsing. They do not determine availability. Review these groupings whenever the roster changes.
+- The gym tour pans across the gym’s actual interior photograph. Update the equipment list and the tour together if the layout changes.
+- The site uses native scrolling, a one-time entrance effect for below-the-fold sections and circular cursors on fine pointers. Reduced motion skips the entrance effect. Touch devices and text fields keep their normal input behaviour.

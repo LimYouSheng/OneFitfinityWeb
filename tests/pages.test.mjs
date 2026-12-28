@@ -49,14 +49,14 @@ test('public copy and photos only, pre-rendered profile pages work without JavaS
   for (const t of trainers) {
     assert.deepEqual(Object.keys(t).sort(), ['bio','focus','id','name','qualifications'])
     const body = (await read('trainers/' + t.id + '/index.html')).split('<body>')[1]
-    assert.ok(body.includes(t.bio))
+    assert.ok(body.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').includes(t.bio))
     assert.ok(body.includes('enquiry/?trainer=' + t.id))
     for (const width of [440,840]) {
       const path = 'images/' + t.id + '-' + width + '.webp'
       assert.ok(body.includes(base + path) && files.includes(path), path)
     }
   }
-  assert.match(await read('index.html'), /Your gym in /)
+  assert.match(await read('index.html'), /Our mission is to<\/span>Get you <em>moving\.<\/em>/)
   assert.match(await read('membership/index.html'), /Inside the gym/)
   assert.match(await read('trainers/index.html'), /aria-busy="true"/)
 })
