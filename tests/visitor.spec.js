@@ -22,7 +22,14 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   if (page.viewportSize().width < 768) {
     const hero = await page.locator('.hero').boundingBox()
     const heading = await page.locator('.hero h1').boundingBox()
-    expect(heading.y - hero.y).toBeLessThan(60)
+    const description = await page.locator('.hero .short').boundingBox()
+    const tour = await page.getByRole('button', { name: 'Tour the gym' }).boundingBox()
+    const copyBottom = description.y + description.height
+    expect(Math.abs((heading.y - hero.y) - (hero.y + hero.height - copyBottom))).toBeLessThan(1)
+    expect(copyBottom).toBeLessThan(tour.y)
+    for (const selector of ['.hero h1', '.hero .short']) {
+      await expect(page.locator(selector)).toHaveCSS('text-align', 'center')
+    }
   }
   for (const choice of await page.locator('.choice').all()) {
     await expect(choice).toBeInViewport({ ratio: 0.99 })
