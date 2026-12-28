@@ -1,0 +1,42 @@
+[
+  {
+    "id": "alan", "name": "Alan", "focus": "Sustainable fitness",
+    "bio": "Alan has been a personal trainer since 1996. His easy-going approach makes room for exercise in your current routine, without demanding drastic lifestyle changes. He also teaches self-defence.",
+    "qualifications": ["Certified Weight Loss Specialist", "Self-myofascial release certification", "ACE-approved Advanced Muscle and Strength Development", "Krav Maga Instructor Levels 1 and 2"]
+  },
+  {
+    "id": "alson", "name": "Alson", "focus": "Strength and mobility",
+    "bio": "Alson helps people build functional strength and improve mobility. His personalised workouts make training enjoyable and sustainable so you can stay active and take on new adventures.",
+    "qualifications": ["NCSF Certified Personal Trainer", "ACE Senior Training Specialist"]
+  },
+  {
+    "id": "chau", "name": "Chau", "focus": "Healthy habits",
+    "bio": "Chau wants you to enjoy exercise enough to keep coming back. Seeing clients grow stronger and become more confident in how they move is what makes coaching rewarding for her.",
+    "qualifications": ["ACE Certified Personal Trainer", "Senior Fitness Specialist Program", "Youth Fitness Specialist Program", "Nutrition Coaching – Changing Habits, Not Diets", "Lower Back Health Begins with the Core", "Multi-level Teaching Strategies for Group Instructors", "Prenatal and Postnatal Program"]
+  },
+  {
+    "id": "huang-min", "name": "Huang Min", "focus": "Strength as you age",
+    "bio": "Huang Min helps people keep their strength as they grow older. Her coaching focuses on maintaining muscle and the everyday movements that support an active, independent life.",
+    "qualifications": ["ACE Certified Personal Trainer", "ACE Corrective Exercise Specialist Program", "Strength Coach Certified", "Sport Nutrition Certified"]
+  },
+  {
+    "id": "sebastian", "name": "Sebastian", "focus": "Balance and mobility",
+    "bio": "Sebastian coaches people at every stage of life. He helps older adults practise balance and build strength for everyday tasks, and younger clients develop healthy habits early.",
+    "qualifications": ["NCSF Certified Personal Trainer"]
+  },
+  {
+    "id": "synn", "name": "Synn", "focus": "Fitness for busy lives",
+    "bio": "Synn knows how hard it can be to fit exercise around a busy life. She aims to make each workout enjoyable and stress-free, giving you something to look forward to as you work towards your goals.",
+    "qualifications": ["NCSF Certified Personal Trainer", "ACE Senior Training Specialist"]
+  },
+  {
+    "id": "vickee", "name": "Vickee", "focus": "Strength and wellbeing",
+    "bio": "Vickee helps clients build strength, move better and improve their health. Her goal is for you to enjoy life with more energy and confidence at every stage.",
+    "qualifications": ["ACE Certified Personal Trainer"]
+  },
+  {
+    "id": "yingni", "name": "Yingni", "focus": "Everyday strength",
+    "bio": "Yingni believes fitness is for everyone, whatever your age or starting point. Whether you’re carrying groceries, lifting your child or climbing stairs, she helps you develop strength you can use beyond the gym.",
+    "qualifications": ["NCSF Certified Personal Trainer", "Certified Yoga Teacher", "Hip and Mobility Alignment Yoga", "Certified Pre-natal Yoga Courses"]
+  }
+]

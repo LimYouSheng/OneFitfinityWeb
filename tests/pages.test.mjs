@@ -1,0 +1,62 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile, readdir, stat } from 'node:fs/promises'
+
+const base = process.env.BASE_PATH || '/'
+const origin = new URL(process.env.SITE_ORIGIN || 'https://limyousheng.github.io').origin
+const read = path => readFile('dist/' + path, 'utf8')
+const trainers = JSON.parse(await read('content/trainers.json'))
+const files = await readdir('dist', { recursive: true })
+const regularPages = files.filter(p => p.endsWith('index.html'))
+const expected = ['alan','alson','chau','huang-min','sebastian','synn','vickee','yingni']
+
+test('one distinct title and absolute canonical per route, including the eight profiles', async () => {
+  const slugs = ['', 'membership/', 'trainers/', 'about/', 'privacy/', 'member/', 'enquiry/',
+    ...expected.map(slug => 'trainers/' + slug + '/')]
+  assert.deepEqual(regularPages.sort(), slugs.map(slug => slug + 'index.html').sort())
+  const titles = new Set()
+  for (const slug of slugs) {
+    const html = await read(slug + 'index.html')
+    const canonical = origin + base + slug
+    const links = Array.from(html.matchAll(/<link rel="canonical" href="([^"]+)"/g), match => match[1])
+    assert.deepEqual(links, [canonical])
+    assert.ok(html.includes('property="og:url" content="' + canonical + '"'))
+    assert.match(html, /<meta name="description" content="[^"]+"/)
+    assert.match(html, /<meta name="robots" content="noindex,nofollow"/)
+    titles.add(html.match(/<title>([^<]+) \| OneFitfinity<\/title>/)[1])
+  }
+  assert.equal(titles.size, slugs.length)
+  assert.doesNotMatch(await read('404.html'), /rel="canonical"/)
+})
+
+test('every local link, image, script and stylesheet resolves under the Pages base', async () => {
+  for (const path of [...regularPages, '404.html']) {
+    const html = await read(path)
+    for (const [, raw] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (/^(#|https:\/\/)/.test(raw)) continue
+      assert.ok(raw.startsWith(base), path + ' links outside its base at ' + raw)
+      const url = new URL(raw, origin)
+      let resource = url.pathname.slice(base.length)
+      if (!resource || resource.endsWith('/')) resource += 'index.html'
+      assert.ok((await stat('dist/' + resource)).isFile(), resource)
+    }
+  }
+})
+
+test('public copy and photos only, pre-rendered profile pages work without JavaScript', async () => {
+  assert.deepEqual(trainers.map(t => t.id).sort(), expected)
+  assert.ok(!files.some(path => /\.(pdf|zip|jpe?g|tiff|psd|env)$/i.test(path)))
+  for (const t of trainers) {
+    assert.deepEqual(Object.keys(t).sort(), ['bio','focus','id','name','qualifications'])
+    const body = (await read('trainers/' + t.id + '/index.html')).split('<body>')[1]
+    assert.ok(body.includes(t.bio))
+    assert.ok(body.includes('enquiry/?trainer=' + t.id))
+    for (const width of [440,840]) {
+      const path = 'images/' + t.id + '-' + width + '.webp'
+      assert.ok(body.includes(base + path) && files.includes(path), path)
+    }
+  }
+  assert.match(await read('index.html'), /Your gym in /)
+  assert.match(await read('membership/index.html'), /Inside the gym/)
+  assert.match(await read('trainers/index.html'), /aria-busy="true"/)
+})

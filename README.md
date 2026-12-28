@@ -1,0 +1,34 @@
+# OneFitfinity public website
+
+[View the Clementi gym website draft](https://limyousheng.github.io/OneFitfinityWeb/)
+
+The draft introduces gym membership and personal training. It uses React, Vite, CSS, self-hosted fonts and static HTML generated at build time. GitHub Pages serves each route directly, including the eight public trainer profiles.
+
+## Preview scope
+
+- Membership plans, payment and member sign-in are previews. No credentials or payment details are collected.
+- Trainer enquiries stay on screen for review. Use sample information. There is no submission or storage service.
+- Trainer listings read the approved public snapshot in `public/content/trainers.json` at entry and on return. Individual pages are also generated from that snapshot so each has one canonical URL, title, description and share image.
+- Profile changes require a new build. The website is independent of the staff application. It has no live visibility controls or staff connection.
+- This preview is public. The noindex directive discourages search indexing and provides no access control. Keep private material, source archives and contact details out of this repository.
+
+## Development
+
+Use Node.js 24 as specified in `.nvmrc`. Run `npm ci` followed by `npm run dev` to work on the site locally. To reproduce the project path and test generated files, run the following commands.
+
+```sh
+export BASE_PATH=/OneFitfinityWeb/
+export SITE_ORIGIN=https://limyousheng.github.io
+npm run build
+npm test
+npm run preview
+```
+
+GitHub Actions runs desktop and phone browser checks on the built site. Pull requests verify the change. A successful main build publishes only the tested `dist` directory through the GitHub Pages environment.
+
+## Before public launch
+
+- Replace the approved draft snapshot and static profile copies with a public data source enforcing visibility for listings, direct profile pages, portraits and enquiries. Handle withdrawals and cache expiry before relying on live visibility.
+- Confirm the gym’s membership and member access destinations. Connect the enquiry service, review privacy wording and verify contact links.
+- Set the production origin and base path, verify canonical links and remove the preview indexing restriction on the final domain. Keep temporary deployments out of search results.
+- Retain font licences in the published credits directory.

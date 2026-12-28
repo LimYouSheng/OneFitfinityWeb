@@ -1,0 +1,16 @@
+export const base = import.meta.env.BASE_URL
+export const url = (slug = '') => base + (slug ? slug + '/' : '')
+export const image = file => base + 'images/' + file
+export const mapLink = 'https://www.google.com/maps/search/?api=1&query=OneFitfinity+Clementi+Singapore'
+export const pages = {
+  '': ['Gym and personal training in Clementi', 'See the gym floor, compare ways to train and meet the personal trainers at OneFitfinity in Clementi, Singapore.'],
+  membership: ['Gym membership', 'Explore the strength and cardio equipment at our Clementi gym and learn about membership.'],
+  trainers: ['Personal training', 'Find a OneFitfinity personal trainer in Clementi who suits your goals.'],
+  trainer: ['Meet your trainer', 'Learn about this trainer’s approach and qualifications.'],
+  enquiry: ['Personal training enquiry', 'Preview a training enquiry for the trainer you selected.'],
+  about: ['About our gym', 'Find OneFitfinity in Clementi, Singapore and learn about your first visit.'],
+  member: ['Member sign-in', 'A preview of OneFitfinity membership access.'],
+  privacy: ['Privacy', 'How the public OneFitfinity website preview handles information.'],
+  '404': ['Page not found', 'Find your way back to OneFitfinity.'],
+}
+export const titleFor = slug => pages[slug][0] + ' | OneFitfinity'
