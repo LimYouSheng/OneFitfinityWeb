@@ -85,7 +85,7 @@ export function Footer() {
       <div><h2>Members</h2><a href={url('member')}>Member sign-in</a><a href={url('membership') + '#plans'}>Glofox plans</a></div>
       <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href="https://www.instagram.com/onefitfinity_clementi/">Instagram <Arrow external /></a></div>
     </div>
-    <div className="legal"><span>© OneFitfinity</span><a href={url('privacy')}>Privacy</a></div>
+    <div className="legal"><span>© 2027 OneFitfinity. All rights reserved.</span><a href={url('privacy')}>Privacy</a></div>
   </div></footer>
 }
 
@@ -120,12 +120,12 @@ export function Visit() {
 }
 
 export function CrossLink({ training = false }) {
-  return <aside ref={reveal} className={'cross' + (training ? ' cross-training' : '')}>
+  return <a ref={reveal} className={'cross' + (training ? ' cross-training' : '')} href={url(training ? 'trainers' : 'membership')}>
     <div className="wrap">
       <Curves />
       <div><span className="eyebrow">{training ? 'Personal training' : 'Gym membership'}</span>
       <h2>{training ? 'A hand with your first lift?' : 'Already have a routine?'}</h2></div>
-      <a className="action" href={url(training ? 'trainers' : 'membership')}>{training ? 'Meet our trainers' : 'View memberships'} <Arrow /></a>
+      <span className="action">{training ? 'Meet our trainers' : 'View memberships'} <Arrow /></span>
     </div>
-  </aside>
+  </a>
 }

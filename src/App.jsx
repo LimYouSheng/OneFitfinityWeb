@@ -1,7 +1,7 @@
 import Equipment from './Equipment'
 import GymTour from './GymTour'
 import { reveal } from './reveal'
-import { Arrow, CrossLink, Footer, GymImage, Header, Curves, PlanButton, Visit } from './ui'
+import { Arrow, CrossLink, Footer, GymImage, Header, PlanButton, Visit } from './ui'
 import { Profile, Roster, TrainerImage, Trainers } from './trainers'
 import { BackToTop, SitePointer } from './PageControls'
 import { image, mapLink, url } from './site'
@@ -28,8 +28,11 @@ function Home() {
         <div className="hero-photo"><GymTour /></div>
         <div className="hero-copy">
           <h1><img src={image('logo.svg')} alt="OneFitfinity. Our mission is to get you moving." /></h1>
-          <p className="wide">Your neighbourhood gym and personal trainers at Block 105, Clementi Street 12.</p>
-          <p className="short">Gym &amp; personal training in Clementi.</p>
+          <div className="hero-caption">
+            <p className="wide">Your neighbourhood gym and personal trainers at Block 105, Clementi Street 12.</p>
+            <p className="short">Gym &amp; personal training in Clementi.</p>
+            <span className="tour-invite action" aria-hidden="true">Tour the gym <Arrow /></span>
+          </div>
         </div>
       </section>
       <p className="path-title wrap">How do you want to train?</p>
@@ -43,11 +46,10 @@ function Home() {
 function Membership() {
   return <>
     <section className="plans" id="plans">
-      <div className="plan-text" ref={reveal}>
-        <Curves />
+      <div className="plan-text">
         <span className="eyebrow">Gym membership</span>
-        <h1 className="display">Train at your<br />own pace.</h1>
-        <p>Start with a walk on the treadmill or head straight for the squat rack. Take a look around our Clementi gym, then compare plans on Glofox.</p>
+        <h1 className="display">Train at your<br /><em>own pace.</em></h1>
+        <p>Ten minutes on the bike or an hour with the weights? Both count. Find us at Block&nbsp;105, Clementi&nbsp;Street&nbsp;12.</p>
         <PlanButton />
         <small>Preview only. Sign-up and payment are unavailable.</small>
       </div>

@@ -69,6 +69,9 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   expect(await face.locator('span').first().evaluate(buttonStyle)).toEqual(await plans.evaluate(buttonStyle))
   await plans.click()
   await expect(page.getByRole('dialog')).toContainText('unavailable in this preview')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('.eyebrow')).toHaveCSS('color', 'rgb(68, 51, 174)')
+  await expect(dialog.locator('p')).toHaveCSS('color', 'rgb(19, 19, 26)')
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await provider.click()
@@ -166,6 +169,40 @@ test('floating header keeps the photo visible and the gaps interactive', async (
   expect((await logo.boundingBox()).y).toBe(circle.y)
 })
 
+test('the tour invitation replaces the address on hover and remains a direct button on touch', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => document.fonts.ready)
+  const photo = page.locator('.hero-photo')
+  const logo = page.locator('.hero h1')
+  const start = page.getByRole('button', { name: 'Tour the gym' })
+  const invite = page.locator('.tour-invite')
+  const before = await logo.boundingBox()
+  await expect(start).toHaveCount(1)
+  const box = await photo.boundingBox()
+  const x = box.x + box.width * .28
+  const y = box.y + box.height * .52
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    await page.mouse.move(x, y)
+    await expect(invite).toHaveCSS('opacity', '1')
+    await expect(page.locator('.hero .wide')).toHaveCSS('opacity', '0')
+    expect(await logo.boundingBox()).toEqual(before)
+    await page.mouse.move(10, y)
+    await expect(page.locator('.hero .wide')).toHaveCSS('opacity', '1')
+    await page.keyboard.press('Tab')
+    await start.focus()
+    await expect(invite).toHaveCSS('opacity', '1')
+    await page.mouse.click(x, y)
+  } else {
+    await expect(invite).toBeHidden()
+    await page.touchscreen.tap(x, y)
+    await expect(page.locator('.hero .short')).toBeVisible()
+    await expect(start).toHaveCSS('opacity', '1')
+    await start.tap()
+  }
+  await expect(page.getByRole('button', { name: 'Next view' })).toBeVisible()
+  await expect(page.locator('.tour-controls')).toContainText('Cardio')
+})
+
 test('the framed homepage tour clears the mission and restores it in place', async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => document.fonts.ready)
@@ -204,6 +241,7 @@ test('gym tour stays on the photo and visitors can return to the wide view', asy
 
 test('training goals narrow the directory and keep the poster linked to its trainer', async ({ page }) => {
   await page.goto('trainers/')
+  await expect(page.getByRole('heading', { name: 'Find your trainer.' })).toBeVisible()
   await expect(page.locator('.card')).toHaveCount(8)
   const goals = page.getByRole('group', { name: 'Training goals' })
   await goals.getByRole('button', { name: 'Improve mobility' }).click()
@@ -214,6 +252,26 @@ test('training goals narrow the directory and keep the poster linked to its trai
   await expect(page.locator('.intro-strip')).toHaveText('Talk to me, I am Huang Min')
   await expect(page.locator('.poster .bio')).toContainText('As we grow older')
   await expect(page.getByRole('link', { name: 'Enquire about training' })).toHaveAttribute('href', /enquiry\/\?trainer=huang-min$/)
+})
+
+test('membership and trainer banners respond across their full width', async ({ page }) => {
+  for (const [from, to] of [['membership', 'trainers'], ['trainers', 'membership']]) {
+    await page.goto(from + '/')
+    await expect(page.locator('.plans, .directory-head')).toHaveCSS('background-color', 'rgb(11, 11, 16)')
+    const banner = page.locator('a.cross')
+    await banner.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await expect(banner).toHaveCSS('opacity', '1')
+    const box = await banner.boundingBox()
+    const edge = { x: 6, y: box.height / 2 }
+    if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+      await banner.hover({ position: edge })
+      await expect(banner.locator('.action')).toHaveCSS('background-color', 'rgb(11, 11, 16)')
+      await banner.click({ position: edge })
+    } else {
+      await banner.tap({ position: edge })
+    }
+    await expect(page).toHaveURL(new RegExp('/' + to + '/$'))
+  }
 })
 
 test('branded controls, cursor, one-time reveals and centred footer', async ({ page }) => {
@@ -227,11 +285,12 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
   }))
   const pointer = page.locator('.site-pointer')
   if (preferences.pointer) {
-    await page.mouse.move(36, 150)
+    // The photo is now interactive. Check the neutral cursor over its border.
+    await page.mouse.move(12, 150)
     await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
     await expect(pointer).toHaveCSS('pointer-events', 'none')
     await expect(pointer).toHaveCSS('border-radius', '50%')
-    expect(await pointer.boundingBox()).toEqual({ x: 28, y: 142, width: 16, height: 16 })
+    expect(await pointer.boundingBox()).toEqual({ x: 4, y: 142, width: 16, height: 16 })
     await page.locator('.member-provider img').hover()
     await expect(page.locator('.member-provider img')).toHaveCSS('cursor', 'none')
     await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
@@ -253,7 +312,11 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
   const offset = await page.locator('.legal').evaluate(el => {
     const first = el.firstElementChild.getBoundingClientRect()
     const last = el.lastElementChild.getBoundingClientRect()
-    return Math.abs(first.left + last.right - document.documentElement.clientWidth)
+    const width = document.documentElement.clientWidth
+    if (first.bottom <= last.top) {
+      return Math.max(...[first, last].map(box => Math.abs(box.left + box.right - width)))
+    }
+    return Math.abs(first.left + last.right - width)
   })
   expect(offset).toBeLessThan(2)
 })

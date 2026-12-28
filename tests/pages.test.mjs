@@ -67,6 +67,7 @@ test('the header uses the mark, the footer keeps the full logo and the homepage 
     assert.ok(header.includes(base + 'images/mark.svg'), path)
     assert.ok(!header.includes(base + 'images/logo.svg'), path)
     assert.ok(html.match(/<footer\b.*?<\/footer>/s)[0].includes(base + 'images/logo.svg'), path)
+    assert.ok(html.includes('© 2027 OneFitfinity. All rights reserved.'), path)
   }
   const home = await read('index.html')
   assert.match(home, /<h1><img [^>]*src="[^"]*\/images\/logo\.svg"[^>]*alt="OneFitfinity\. Our mission is to get you moving\."/)

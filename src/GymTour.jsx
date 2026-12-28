@@ -29,7 +29,7 @@ export default function GymTour() {
     <div className="tour-controls">
       {!!index && <button aria-label="Previous view" onClick={() => setIndex(index === 1 ? views.length - 1 : index - 1)}><Arrow back /></button>}
       <span aria-live="polite" aria-atomic="true">{index ? view.name : ''}</span>
-      <button ref={next} aria-label={index ? 'Next view' : 'Tour the gym'}
+      <button ref={next} className={index ? undefined : 'tour-start'} aria-label={index ? 'Next view' : 'Tour the gym'}
         onClick={() => setIndex(index === views.length - 1 ? 1 : index + 1)}>
         {!index && 'Tour the gym'}<Arrow />
       </button>
