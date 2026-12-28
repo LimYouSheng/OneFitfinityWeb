@@ -21,17 +21,29 @@ function Choices({ animate = false }) {
   </div>
 }
 
+function HeroFrame() {
+  // Each edge shows one row of complete repeats, sized by the available space.
+  return <div className="hero-frame" aria-hidden="true">
+    {['top', 'right', 'bottom', 'left'].map(edge =>
+      <div key={edge} className={edge}>
+        {Array.from({ length: 18 }, (_, i) => <span key={i} />)}
+      </div>)}
+  </div>
+}
+
 function Home() {
   return <>
     <div className="landing">
       <section className="hero">
+        <HeroFrame />
         <div className="hero-photo"><GymTour /></div>
-        <div className="wrap">
+        <div className="hero-copy">
           <h1 className="display"><span className="eyebrow">Our mission is to</span>Get you <em>moving.</em></h1>
           <p className="wide">Your neighbourhood gym and personal trainers at Block 105, Clementi Street 12.</p>
           <p className="short">Gym &amp; personal training in Clementi.</p>
         </div>
       </section>
+      <p className="path-title wrap">How do you want to train?</p>
       <Choices />
     </div>
     <Roster home />

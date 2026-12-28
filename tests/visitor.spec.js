@@ -19,8 +19,14 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
   await expect(page.locator('.choice').first()).toHaveAccessibleName(/Gym membership.*On my own/i)
   await expect(page.locator('.choice.training')).toHaveAccessibleName(/Personal training.*With a coach/i)
   await expect(page.locator('.landing .choices')).not.toHaveAttribute('data-reveal', 'waiting')
+  const hero = await page.locator('.hero').boundingBox()
+  const photo = await page.locator('.hero-photo').boundingBox()
+  const divider = await page.getByText('How do you want to train?', { exact: true }).boundingBox()
+  await expect(page.locator('.hero-frame')).toHaveAttribute('aria-hidden', 'true')
+  expect(photo.width).toBeLessThan(hero.width)
+  expect(photo.height).toBeLessThan(hero.height)
+  expect(divider.y).toBeGreaterThan(photo.y + photo.height)
   if (page.viewportSize().width < 768) {
-    const hero = await page.locator('.hero').boundingBox()
     const heading = await page.locator('.hero h1').boundingBox()
     const description = await page.locator('.hero .short').boundingBox()
     const tour = await page.getByRole('button', { name: 'Tour the gym' }).boundingBox()
@@ -32,6 +38,7 @@ test('the gym comes first and the Glofox handoff is a preview', async ({ page })
     }
   }
   for (const choice of await page.locator('.choice').all()) {
+    expect((await choice.boundingBox()).y).toBeGreaterThanOrEqual(divider.y + divider.height)
     await expect(choice).toBeInViewport({ ratio: 0.99 })
   }
   await page.locator('.choice').first().click()
@@ -119,6 +126,19 @@ test('direct routes have no sideways overflow and the navigation works by keyboa
   await expect(page.locator('.journey strong')).toHaveText(['2014', '2016', '2018', '2020', 'Today'])
   await page.getByRole('link', { name: 'Meet Chau' }).click()
   await expect(page.locator('h1')).toHaveText('Chau')
+})
+
+test('the framed homepage tour clears the mission and restores it in place', async ({ page }) => {
+  await page.goto('./')
+  await page.evaluate(() => document.fonts.ready)
+  const copy = page.locator('.hero-copy')
+  const before = await copy.boundingBox()
+  await page.getByRole('button', { name: 'Tour the gym' }).click()
+  await expect(copy).toHaveCSS('opacity', '0')
+  await expect(page.locator('.hero-frame')).toBeVisible()
+  await page.getByRole('button', { name: 'Close gym tour' }).click()
+  await expect(copy).toHaveCSS('opacity', '1')
+  expect(await copy.boundingBox()).toEqual(before)
 })
 
 test('gym tour stays on the photo and visitors can return to the wide view', async ({ page }) => {
