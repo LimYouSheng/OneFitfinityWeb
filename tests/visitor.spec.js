@@ -222,6 +222,11 @@ test('floating header keeps the photo visible and the gaps interactive', async (
   const logo = header.locator('.logo')
   await expect(header).toHaveCSS('position', 'sticky')
   await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  for (const control of await header.locator('.logo, .member, .member-face, .menu, nav a').all()) {
+    await expect(control).toHaveCSS('border-top-width', '0px')
+    await expect(control).toHaveCSS('outline-style', 'none')
+    await expect(control).not.toHaveCSS('box-shadow', /0px 0px 0px 1px/)
+  }
   await expect(logo).toHaveCSS('border-radius', '50%')
   const symbol = logo.locator('svg use')
   await expect(symbol).toHaveAttribute('href', /mark\.svg\?header#symbol$/)

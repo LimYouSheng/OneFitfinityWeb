@@ -38,7 +38,7 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 
 - The mission line comes from the storefront, logo and [Clementi Instagram profile](https://www.instagram.com/onefitfinity_clementi/). The first-person introductions follow the eight supplied R4 trainer posters. The brand spelling and a typo in the text about sarcopenia have been corrected.
 - The transparent sticky header uses the dumbbell symbol in a circular home link. The footer keeps the full logo. The Member sign-in button has a 40 px face on phones and a 44 px face elsewhere, with at least 44 px of tap height. The other page actions keep square corners.
-- The header logo uses the transparent symbol from the favicon. The two Member sign-in colours overlap only at the diagonal. Keep the Glofox edge free of an outer ring throughout the colour change. The other floating header controls lose their fine rim on hover.
+- The header logo uses the transparent symbol from the favicon. The two Member sign-in colours overlap only at the diagonal. All header controls share a soft shadow and stay borderless at rest, on hover and on the current page. Keyboard focus retains its visible ring.
 - The Member sign-in link uses the [official ABC Glofox logo for dark backgrounds](https://www.glofox.com/wp-content/uploads/2023/07/Glofox-logo.svg) served locally. Open Glofox demo then Login / Register shows the example sign-in screen.
 - The training goal filters group the published bios and qualifications for browsing. They do not determine availability. Review these groupings whenever the roster changes.
 - Home and Gym Membership use the same photo of the training floor. Update the photo and equipment list together if the layout changes.
