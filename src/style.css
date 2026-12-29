@@ -83,19 +83,23 @@ h3 { font-size: clamp(1.55rem, 2.5vw, 2rem); }
 
 /* Header and mobile navigation */
 /* Keep each opening section behind the floating controls, including on direct entry. */
-.mast { position: sticky; top: 0; margin-bottom: calc(-1 * var(--bar)); z-index: 5; pointer-events: none; color: white; }
+.mast {
+  --header-surface: #32333d;
+  --header-circle: 56px;
+  position: sticky; top: 0; margin-bottom: calc(-1 * var(--bar)); z-index: 5; pointer-events: none; color: white;
+}
 .mast :is(a, button) { pointer-events: auto; }
 .mast-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: var(--bar); position: relative; }
 .skip { position: absolute; left: 20px; top: -200px; padding: 12px; color: var(--ink); background: white; }
 .skip:focus { top: 12px; z-index: 1; }
 .logo { display: inline-flex; width: fit-content; align-items: center; min-height: 44px; }
 .mast .logo, .member-face, .menu, nav a {
-  background: var(--ink); border-radius: 999px;
+  background: var(--header-surface); border-radius: 999px;
   box-shadow: 0 4px 16px #10102038;
   transition: background .18s, color .18s;
 }
-.mast .logo { justify-content: center; width: calc(var(--bar) - 20px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
-.mast .logo svg { width: 69%; height: auto; }
+.mast .logo { justify-content: center; width: var(--header-circle); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.mast .logo svg { width: 75%; height: auto; }
 .member { grid-area: 1 / 3; justify-self: end; display: flex; align-items: center; min-height: 44px; border-radius: 999px; }
 .member-face {
   --slant: 10px;
@@ -110,7 +114,7 @@ h3 { font-size: clamp(1.55rem, 2.5vw, 2rem); }
 /* Overlap the panels only along the diagonal, leaving a single layer at the rounded ends. */
 .member-provider::before {
   content: ''; position: absolute; z-index: -1; inset: 0 0 0 calc(-1px - var(--slant));
-  background: #282631; transition: background .18s;
+  background: var(--header-surface); transition: background .18s;
 }
 .member-provider img { width: 76px; height: auto; }
 nav { grid-area: 1 / 2; display: flex; gap: 10px; }
@@ -477,14 +481,21 @@ footer .arrow { width: 1em; }
       &, & :is(a[href], button, summary) { cursor: none; }
       & .site-pointer {
         display: block; position: fixed; top: -8px; left: -8px; z-index: 10; pointer-events: none;
-        width: 16px; height: 16px; border-radius: 50%; background: #000;
+        width: 16px; height: 16px; border-radius: 50%; background-color: #000;
+        transition: background-color .12s;
       }
-      &:has(:is(a[href], button, summary):hover) .site-pointer { background: var(--pink); }
+      /* The poster also darkens its surrounding margins. The enquiry form stays light. */
+      &:has(:where(.hero-photo, .plans, .directory-head, .story, .page-intro, .paths, footer):hover,
+            :where(.profile-page:hover .poster)) .site-pointer { background-color: white; }
+      &:has(:where(a[href], button, summary):hover) .site-pointer { background-color: var(--pink); }
+      /* Only surfaces that are still pink during hover need the black dot. */
+      &:has(:where(.goals [aria-pressed="true"], .directory .card strong, .intro-strip, .path-arrow):hover) .site-pointer {
+        background-color: #000;
+      }
     }
   }
   .back-top:hover { color: white; background: var(--plum); }
-  nav a:hover, .menu:hover, .mast .logo:hover { background: var(--plum); }
-  .member:hover .member-provider::before { background: #32304b; }
+  nav a:hover, .menu:hover, .mast .logo:hover, .member:hover .member-provider::before { background: var(--plum); }
   .member:hover .member-face > :first-child { background: var(--mist); }
   .goals button[aria-pressed="false"]:hover { color: var(--pink); border-color: var(--pink); }
   .directory .card:hover strong { transform: translateY(-4px) rotate(-1.5deg); }
@@ -560,9 +571,10 @@ footer .arrow { width: 1em; }
 /* Tablet */
 @media (max-width: 1023px) {
   :root { --bar: 88px; }
+  .mast { --header-circle: 46px; }
   .mast-inner { grid-template-columns: 1fr auto auto; column-gap: 14px; }
   .member { grid-area: auto; }
-  .menu { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; }
+  .menu { width: var(--header-circle); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; }
   .menu svg { width: 22px; height: 22px; }
   nav { display: none; }
   nav.expanded {
@@ -593,7 +605,7 @@ footer .arrow { width: 1em; }
   .member-face > :first-child { padding-inline: 16px; }
   .member-provider { padding-inline: 5px 13px; }
   .member-provider img { width: 66px; }
-  .menu { width: 44px; height: 44px; }
+  .mast { --header-circle: 44px; }
   .display, .visit .display { font-size: clamp(2.45rem, 10.9vw, 4.2rem); }
   .eyebrow { font-size: .65rem; margin-bottom: 9px; }
   .wide { display: none; }

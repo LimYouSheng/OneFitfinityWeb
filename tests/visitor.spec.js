@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 
+const headerSurface = 'rgb(50, 51, 61)'
+
 test.beforeEach(async ({ page }) => {
   const errors = []
   // Verify our embedding and dismissal behaviour without calling the external gym in CI.
@@ -62,7 +64,7 @@ test('the gym comes first and the labelled Glofox demo loads only on request', a
   await expect(face).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await expect(face).not.toHaveCSS('box-shadow', /0px 0px 0px 1px/)
   const panel = member.locator('.member-provider')
-  await expect.poll(() => panel.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(40, 38, 49)')
+  await expect.poll(() => panel.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe(headerSurface)
   await expect(face).toHaveCSS('overflow', 'hidden')
   await expect(plans).toHaveCSS('border-radius', '0px')
   const provider = member.getByRole('img', { name: 'Glofox' })
@@ -222,6 +224,10 @@ test('floating header keeps the photo visible and the gaps interactive', async (
   const logo = header.locator('.logo')
   await expect(header).toHaveCSS('position', 'sticky')
   await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  for (const control of await header.locator('.logo, .menu, nav a').all()) {
+    await expect(control).toHaveCSS('background-color', headerSurface)
+    await expect(control).toHaveCSS('color', 'rgb(255, 255, 255)')
+  }
   for (const control of await header.locator('.logo, .member, .member-face, .menu, nav a').all()) {
     await expect(control).toHaveCSS('border-top-width', '0px')
     await expect(control).toHaveCSS('outline-style', 'none')
@@ -233,6 +239,13 @@ test('floating header keeps the photo visible and the gaps interactive', async (
   await expect.poll(() => symbol.evaluate(el => el.getBBox().width)).toBeGreaterThan(0)
   const circle = await logo.boundingBox()
   expect(circle.width).toBe(circle.height)
+  if (page.viewportSize().width < 1024) {
+    const menu = await header.locator('.menu').boundingBox()
+    expect(circle).toMatchObject({ y: menu.y, width: menu.width, height: menu.height })
+    expect(circle.width).toBeGreaterThanOrEqual(44)
+  } else {
+    expect(circle.width).toBe(56)
+  }
   const photo = await page.locator('.hero-photo').boundingBox()
   expect(circle.y).toBeGreaterThan(photo.y)
   expect(circle.x).toBeGreaterThan(photo.x)
@@ -338,7 +351,15 @@ test('training goals narrow the directory and keep the poster linked to its trai
   await expect(page.locator('.card')).toHaveCount(8)
   const card = page.getByRole('link', { name: /Huang Min/ })
   const hover = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
-  if (hover) await card.hover()
+  const pointer = page.locator('.site-pointer')
+  if (hover) {
+    await goals.getByRole('button', { name: 'All' }).hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    await card.locator('.card-photo').hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+    await card.locator('strong').hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  }
   await expect(card).toHaveCSS('overflow', 'clip')
   await card.click()
   await expect(page.locator('.intro-strip')).toHaveText('Talk to me, I am Huang Min')
@@ -346,7 +367,10 @@ test('training goals narrow the directory and keep the poster linked to its trai
   const enquiry = page.getByRole('link', { name: 'Enquire about training' })
   await expect(enquiry).toHaveAttribute('href', /enquiry\/\?trainer=huang-min$/)
   if (hover) {
+    await page.locator('.poster .bio').hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await enquiry.hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
     await expect(enquiry).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await expect(enquiry).toHaveCSS('color', 'rgb(19, 19, 26)')
   }
@@ -396,19 +420,23 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
   }))
   const pointer = page.locator('.site-pointer')
   if (preferences.pointer) {
-    // The homepage photo has no click action.
+    // The hero is dark. The strip directly beneath it is light.
     await page.mouse.move(12, 150)
-    await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await expect(pointer).toHaveCSS('pointer-events', 'none')
     await expect(pointer).toHaveCSS('border-radius', '50%')
     await expect(pointer).toHaveCSS('border-width', '0px')
     await expect(pointer).toHaveCSS('outline-style', 'none')
     expect(await pointer.boundingBox()).toEqual({ x: 4, y: 142, width: 16, height: 16 })
+    await page.locator('.path-title').hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
     const logo = page.locator('.mast .logo')
     await logo.hover()
     await expect(logo).toHaveCSS('background-color', 'rgb(68, 51, 174)')
     await expect(logo).not.toHaveCSS('box-shadow', /0px 0px 0px 1px/)
     await page.locator('.member-provider img').hover()
+    await expect.poll(() => page.locator('.member-provider').evaluate(el => getComputedStyle(el, '::before').backgroundColor))
+      .toBe('rgb(68, 51, 174)')
     await expect(page.locator('.member-face')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(page.locator('.member-face')).not.toHaveCSS('box-shadow', /0px 0px 0px 1px/)
     await expect(page.locator('.member-face > span').first()).toHaveCSS('background-color', 'rgb(230, 229, 255)')
@@ -433,6 +461,12 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
   }
   const headings = footer.locator('.foot-layout h2')
   await expect(headings).toHaveText(['Explore', 'Members', 'Visit us'])
+  if (preferences.pointer) {
+    await headings.first().hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await footer.locator('a').first().hover()
+    await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+  }
   const boxes = elements => elements.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))
   const [left, middle, right] = await boxes(headings)
   const centre = box => (box.left + box.right) / 2
