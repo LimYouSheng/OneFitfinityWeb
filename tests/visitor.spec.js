@@ -28,16 +28,16 @@ test('the gym comes first and the labelled Glofox demo loads only on request', a
   const hero = await page.locator('.hero').boundingBox()
   const photo = await page.locator('.hero-photo').boundingBox()
   const divider = await page.getByText('How do you want to train?', { exact: true }).boundingBox()
-  await expect(page.locator('.hero')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
-  await expect(page.locator('.hero')).toHaveCSS('background-image', /linear-gradient\(117deg, rgb\(255, 77, 151\)/)
+  await expect(page.locator('.hero')).toHaveCSS('background-image', 'none')
+  await expect(page.locator('.hero-photo')).toHaveCSS('box-shadow', 'none')
+  expect(hero).toMatchObject({ x: 0, y: 0, width: page.viewportSize().width })
+  expect(photo).toEqual(hero)
   const mission = page.getByRole('heading', { level: 1, name: 'OneFitfinity. Our mission is to get you moving.' })
   await expect(mission).toBeVisible()
   await expect.poll(() => mission.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
   const heading = await mission.boundingBox()
   expect(Math.abs(heading.x + heading.width / 2 - (photo.x + photo.width / 2))).toBeLessThan(1)
-  expect(photo.width).toBeLessThan(hero.width)
-  expect(photo.height).toBeLessThan(hero.height)
-  expect(divider.y).toBeGreaterThan(photo.y + photo.height)
+  expect(Math.abs(divider.y - (photo.y + photo.height))).toBeLessThan(1)
   if (page.viewportSize().width < 768) {
     const description = await page.locator('.hero .short').boundingBox()
     const copyBottom = description.y + description.height
@@ -315,13 +315,15 @@ test('training goals narrow the directory and keep the poster linked to its trai
   }
 })
 
-test('each full blue panel links independently and the current path returns to its choices', async ({ page }) => {
+test('each charcoal panel links independently and the current path returns to its choices', async ({ page }) => {
   for (const [from, to] of [['membership', 'trainers'], ['trainers', 'membership']]) {
     await page.goto(from + '/')
     await expect(page.locator('.plans, .directory-head')).toHaveCSS('background-color', 'rgb(11, 11, 16)')
     const banner = page.getByRole('region', { name: 'Ways to train' })
     const panels = banner.getByRole('link')
     await expect(panels).toHaveCount(2)
+    await expect(panels.first()).toHaveCSS('background-color', 'rgb(53, 54, 60)')
+    await expect(panels.last()).toHaveCSS('background-color', 'rgb(37, 38, 43)')
     const current = panels.nth(from === 'membership' ? 0 : 1)
     const other = panels.nth(to === 'membership' ? 0 : 1)
     await current.click()
@@ -335,6 +337,7 @@ test('each full blue panel links independently and the current path returns to i
     const edge = { x: to === 'membership' ? 6 : box.width - 6, y: box.height / 2 }
     if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
       await other.hover({ position: edge })
+      await expect(other).toHaveCSS('background-color', 'rgb(27, 28, 32)')
       await expect(other.locator('.path-arrow')).toHaveCSS('background-color', 'rgb(255, 77, 151)')
       await expect(current.locator('.path-arrow')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
       await other.click({ position: edge })

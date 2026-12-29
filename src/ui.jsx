@@ -57,7 +57,7 @@ export function Header({ route }) {
       document.removeEventListener('focusin', outside)
     }
   }, [open])
-  return <header className={route === '' ? 'mast home-mast' : 'mast'} id="top" ref={header}>
+  return <header className="mast" id="top" ref={header}>
     <a className="skip" href="#main">Skip to content</a>
     <div className="wrap mast-inner">
       <Logo compact />
