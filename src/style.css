@@ -151,7 +151,7 @@ nav a[aria-current] { background: var(--plum); }
 }
 .hero .hero-photo::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at center, #07061ae6, #0b0822b5 36%, #0b08222a 84%),
+  background: radial-gradient(ellipse at center, #07061ab8, #0b08228c 36%, #0b08222a 84%),
     linear-gradient(180deg, #0d0c2377, transparent, #140f296b);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -604,7 +604,7 @@ footer .arrow { width: 1em; }
   .short { display: block; }
   .landing { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   .hero .hero-photo::after {
-    background: linear-gradient(180deg, #0e0c2040, #0e0c20d9 36%, #0e0c20db 65%, #0e0c2040);
+    background: linear-gradient(180deg, #0e0c2040, #0e0c20ab 36%, #0e0c20b3 65%, #0e0c2040);
   }
   .path-title { font-size: clamp(1rem, 4.6vw, 1.5rem); gap: 12px; padding-block: 15px; }
   .landing .choices, .path-title { width: 92%; }
@@ -659,9 +659,9 @@ footer .arrow { width: 1em; }
   .equipment-grid { margin-top: 26px; }
   .equipment h3 { margin: 18px 0 10px; }
   .story-inner { grid-template-columns: 1fr; }
-  .story-photo { margin-inline: calc(-1 * var(--edge)); grid-row: 1; height: min(64vw, 340px); border-bottom: 5px solid var(--pink); }
-  /* Chau's hairline is 38% of the photo width down from the top. */
-  .story-photo img { object-position: center calc(var(--bar) - 38vw); }
+  /* Leave a square below the floating header and crop only the ceiling. */
+  .story-photo { margin-inline: calc(-1 * var(--edge)); grid-row: 1; height: calc(var(--bar) + 100vw); border-bottom: 5px solid var(--pink); }
+  .story-photo img { object-position: center bottom; }
   .story h1 { --hero-type: clamp(3rem, 15vw, 5.2rem); }
   .story-copy { padding: 24px 0; }
   .story p { margin-top: 1em; }

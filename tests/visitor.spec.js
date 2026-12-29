@@ -162,9 +162,15 @@ test('direct routes start behind the floating header without sideways overflow a
   await page.locator('nav').getByRole('link', { name: 'About' }).click()
   await expect(page).toHaveURL(/\/about\/$/)
   const header = await page.locator('.mast').boundingBox()
-  const portrait = await page.locator('.story-photo img').boundingBox()
+  const storyImage = page.locator('.story-photo img')
+  const portrait = await storyImage.boundingBox()
   const storyLabel = await page.locator('.story .eyebrow').boundingBox()
   expect(portrait.y).toBe(0)
+  if (page.viewportSize().width < 768) {
+    // In the 3:4 portrait, Chau's hair to her hands spans 96% of the photo width.
+    await expect(storyImage).toHaveCSS('object-position', '50% 100%')
+    expect(portrait.height - header.height).toBeGreaterThanOrEqual(portrait.width * .96)
+  }
   expect(storyLabel.y).toBeGreaterThanOrEqual(header.y + header.height)
   await expect(page.locator('.journey strong')).toHaveText(['2014', '2016', '2018', '2020', 'Today'])
   await page.getByRole('link', { name: 'Meet Chau' }).click()
