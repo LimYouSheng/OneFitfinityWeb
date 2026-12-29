@@ -206,6 +206,12 @@ nav a[aria-current] { background: var(--plum); }
 .curves { position: absolute; z-index: -1; width: auto; height: 147%; top: -14%; right: 4%; overflow: visible; color: #5d002d; opacity: .13; pointer-events: none; transition: translate .28s; }
 address { margin: 0 0 20px; font-weight: 750; font-style: normal; }
 address span { white-space: nowrap; }
+.gym-hours { margin-bottom: 20px; font-size: .95rem; }
+.gym-hours dl { margin: 6px 0 0; }
+.gym-hours dl > div { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.gym-hours dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+footer .gym-hours { margin: 10px 0 0; font-size: .95em; }
+footer .gym-hours dl > div { justify-content: center; }
 
 /* The opening photo or background extends behind the floating navigation. */
 .plans, .directory-head, .story, .page-intro { color: white; isolation: isolate; background: var(--black); }

@@ -1,3 +1,4 @@
+import { openingHours } from '../src/openingHours.js'
 import { address, instagram, mapLink, pages, profileTitle, titleFor, url } from '../.render/render.js'
 
 // A deployment must opt in explicitly. A Pages build can never opt in by mistake.
@@ -37,6 +38,7 @@ function structuredData({ route, trainer, directory, absolute, canonical, title,
     '@type': 'ExerciseGym', '@id': home + '#gym', name: 'OneFitfinity', url: home,
     image: [home + 'share/gym.jpg', home + 'share/entrance.jpg'], logo: home + 'images/logo.svg',
     hasMap: mapLink, sameAs: [instagram],
+    ...(openingHours.length && { openingHoursSpecification: openingHours.map(group => group.specification) }),
     address: {
       '@type': 'PostalAddress', streetAddress: address.street + ', ' + address.unit,
       addressLocality: address.city, postalCode: address.postalCode, addressCountry: address.country,

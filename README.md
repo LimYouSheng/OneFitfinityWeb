@@ -38,6 +38,12 @@ To replace the photos, use ImageMagick 7 and keep the originals outside the repo
 3. Run `node scripts/prepare-photos.mjs /path/to/private-folder` from the repository root. This also exports stripped JPEGs for link previews in `public/share`. Check the crop coordinates in the script if the gym or entrance photo changes. Edit image widths in `src/photoWidths.js`.
 4. Run `npm run build` and `npm test`. Check the portraits, equipment close-ups and entrance at phone and desktop widths before publishing.
 
+## Opening hours
+
+Keep `src/opening-hours.json` identical to `backend/app/opening-hours.json` in the staff project. Until the Owner confirms the Singapore schedule, `weekly` stays `null` and pages omit hours from both visible text and search data.
+
+When confirmed, copy the complete week from the staff project. Each full English weekday takes one opening and closing pair in 24-hour format, or `null` for closed. Run `npm run build` and `npm test`. Check Home, About and Visit us in the footer. Both repositories need a release to change the live hours.
+
 ## Before public launch
 
 - Replace the approved draft snapshot and static profile copies with a public data source enforcing visibility for listings, direct profile pages, portraits and enquiries. Handle withdrawals and cache expiry before relying on live visibility.
