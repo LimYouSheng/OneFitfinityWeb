@@ -86,12 +86,19 @@ export function GymAddress() {
 export function Footer() {
   return <footer><div className="wrap" ref={reveal}>
     <div className="foot-layout">
-      <div className="foot-brand"><Logo /><GymAddress /></div>
-      <div><h2>Explore</h2>{navigation.map(([key, label]) => <a key={key} href={url(key)}>{label}</a>)}</div>
+      <div>
+        <h2>Explore</h2>
+        {navigation.map(([key, label]) => <a key={key} href={url(key)}>{label}</a>)}
+        <a href={url('privacy')}>Privacy</a>
+      </div>
       <div><h2>Members</h2><a href={url('member')}>Member sign-in</a><a href={url('membership') + '#plans'}>Glofox plans</a></div>
       <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href="https://www.instagram.com/onefitfinity_clementi/">Instagram <Arrow external /></a></div>
     </div>
-    <div className="legal"><span>© 2027 OneFitfinity. All rights reserved.</span><a href={url('privacy')}>Privacy</a></div>
+    <div className="legal">
+      <span>© 2027 OneFitfinity. All rights reserved.</span>
+      <GymAddress />
+      <Logo />
+    </div>
   </div></footer>
 }
 

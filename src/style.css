@@ -454,14 +454,19 @@ dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 16px; }
 
 /* Footer and interaction */
 footer { padding-top: var(--space); color: white; background: #101019; }
-.foot-layout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.foot-layout, .legal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: center; }
 .foot-layout > div { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.foot-brand .logo img { width: 170px; }
-.foot-brand address { color: #dddae8; margin: 20px 0 0; font-size: clamp(.83rem, 1.32vw, 1rem); font-weight: 550; text-wrap: balance; }
 footer h2 { color: #c9c8ed; margin-bottom: 14px; padding-top: 5px; }
 footer a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; }
 footer .arrow { width: 1em; }
-.legal { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 5vw, 68px); margin-top: 36px; padding-block: 12px; border-top: 1px solid #ffffff30; font-size: .9rem; }
+.legal {
+  align-items: center; margin-top: 36px; padding-block: 12px;
+  border-top: 1px solid #ffffff30; text-wrap: balance; font-size: .9rem;
+}
+.legal > span { text-align: left; }
+.legal .logo { justify-self: end; width: clamp(102px, 14vw, 150px); margin-right: max(0px, 76px - var(--edge)); }
+.legal .logo img { width: 100%; height: auto; }
+.legal address { color: #dddae8; margin: 0; font-weight: 550; }
 .back-top {
   position: fixed; z-index: 4;
   right: calc(16px + env(safe-area-inset-right, 0px));
@@ -581,8 +586,8 @@ footer .arrow { width: 1em; }
   .featured .card-text span { min-height: 3.1em; }
   .equipment-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 34px 24px; }
   .path-arrow { width: 41px; height: 41px; }
-  .foot-layout, .legal { font-size: .9rem; }
-  .foot-brand .logo img { width: 135px; }
+  .foot-layout { font-size: .9rem; }
+  .legal > span { max-width: 10em; }
   .profile > div, .about > div { min-width: 0; }
   .profile { grid-template-columns: 38% 1fr; }
   .journey p { font-size: .92rem; }
@@ -700,18 +705,20 @@ footer .arrow { width: 1em; }
   .paths .display { font-size: clamp(1.42rem, 6.6vw, 2.1rem); }
   .path-arrow { width: 38px; height: 38px; }
   .path-arrow .arrow { width: 20px; height: 20px; }
-  .foot-layout { grid-template-columns: 1fr 1fr; gap: 23px 12px; }
-  .foot-layout .foot-brand, .foot-layout > div:last-child { grid-column: 1/-1; }
-  .foot-layout .foot-brand { padding-bottom: 24px; border-bottom: 1px solid #ffffff30; }
-  .foot-brand address { margin-top: 12px; font-size: .85rem; }
-  .foot-layout > div:last-child { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 0 12px; border-top: 1px solid #ffffff30; padding-top: 18px; }
+  .foot-layout { gap: 8px; font-size: clamp(.8rem, 3vw, .9rem); line-height: 1.35; }
   .foot-layout h2 { font-size: .71rem; margin-bottom: 9px; }
-  .foot-layout > div:last-child h2 { grid-column: 1/-1; }
-  footer a { min-height: 46px; }
-  .legal { margin-top: 14px; font-size: .8rem; gap: 3.6vw; flex-wrap: wrap; }
+  .foot-layout a { padding-inline: 2px; max-width: 100%; }
+  footer a { min-height: 46px; text-wrap: balance; }
+  .legal { margin-top: 20px; font-size: .8rem; gap: 8px; }
 }
 @media (max-width: 599px) {
-  .legal { flex-direction: column; gap: 0; text-align: center; padding-top: 18px; }
+  /* Leave room for Back to top below the logo. */
+  .legal {
+    grid-template-columns: minmax(0, 1fr) min(8.6em, 42%) minmax(0, 1fr); gap: 6px;
+    font-size: clamp(.75rem, 3vw, .83rem); line-height: 1.45;
+    padding-block: 20px calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+  .legal .logo { width: min(100%, 120px); margin-right: 0; }
   .equipment-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .equipment h3 { margin-top: 15px; }
   .equipment li + li { margin-top: 4px; }
@@ -732,10 +739,9 @@ footer .arrow { width: 1em; }
   .member-provider { padding-inline: 4px 10px; }
   .member-provider img { width: clamp(46px, 19vw, 64px); }
   .back-top { right: 8px; }
-  .foot-layout, .legal { font-size: .76rem; }
+  .foot-layout { font-size: .76rem; }
 }
 @media (max-width: 319px) {
   :root { --bar: 64px; }
   .member-face { font-size: .75rem; }
-  .legal { padding-bottom: 18px; }
 }

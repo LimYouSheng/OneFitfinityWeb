@@ -111,7 +111,12 @@ test('every page includes both training paths and the gym address without script
       assert.ok(html.includes('id="' + hash.slice(1) + '"'), path)
     }
     const footer = html.match(/<footer>.*?<\/footer>/s)[0]
-    const address = footer.match(/<address>(.*?)<\/address>/s)[1].replace(/<br\s*\/?>/, ' ').replace(/<[^>]+>/g, '')
+    const [sections, lowerRow] = footer.split('<div class="legal">')
+    const explore = sections.split('<h2>Explore</h2>')[1].split('</div>')[0]
+    assert.ok(explore.includes('href="' + base + 'privacy/">Privacy</a>'), path)
+    assert.match(lowerRow, /© 2027 OneFitfinity.*<address>.*images\/logo\.svg/s, path)
+    assert.doesNotMatch(lowerRow, />Privacy</, path)
+    const address = lowerRow.match(/<address>(.*?)<\/address>/s)[1].replace(/<br\s*\/?>/, ' ').replace(/<[^>]+>/g, '')
     assert.equal(address, '105 Clementi Street 12, #01-26 Singapore 120105', path)
   }
 })

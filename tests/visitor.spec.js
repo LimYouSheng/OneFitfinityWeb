@@ -394,16 +394,25 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(footer).toHaveAttribute('data-reveal', 'entered')
   }
-  const offset = await page.locator('.legal').evaluate(el => {
-    const first = el.firstElementChild.getBoundingClientRect()
-    const last = el.lastElementChild.getBoundingClientRect()
-    const width = document.documentElement.clientWidth
-    if (first.bottom <= last.top) {
-      return Math.max(...[first, last].map(box => Math.abs(box.left + box.right - width)))
-    }
-    return Math.abs(first.left + last.right - width)
-  })
-  expect(offset).toBeLessThan(2)
+  const headings = footer.locator('.foot-layout h2')
+  await expect(headings).toHaveText(['Explore', 'Members', 'Visit us'])
+  const boxes = elements => elements.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))
+  const [left, middle, right] = await boxes(headings)
+  const centre = box => (box.left + box.right) / 2
+  const width = await page.evaluate(() => document.documentElement.clientWidth)
+  expect(Math.abs(centre(middle) - width / 2)).toBeLessThan(1)
+  expect(Math.abs(centre(left) + centre(right) - width)).toBeLessThan(2)
+  for (const heading of [left, right]) expect(Math.abs(heading.top - middle.top)).toBeLessThan(1)
+
+  const row = await boxes(footer.locator('.legal > *'))
+  expect(row).toHaveLength(3)
+  const [copyright, address, logo] = row
+  expect(copyright.right).toBeLessThan(address.left)
+  expect(Math.abs(centre(address) - width / 2)).toBeLessThan(1)
+  expect(address.right).toBeLessThan(logo.left)
+  await expect(footer.locator('.legal .logo')).toHaveCSS('justify-self', 'end')
+  const centres = row.map(box => (box.top + box.bottom) / 2)
+  expect(Math.max(...centres) - Math.min(...centres)).toBeLessThan(1)
 })
 
 test('Back to top stays in reach, returns focus and leaves the URL alone', async ({ page }) => {
@@ -420,6 +429,8 @@ test('Back to top stays in reach, returns focus and leaves the URL alone', async
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect(page.locator('.legal')).toBeInViewport()
   expect(await top.boundingBox()).toEqual(position)
+  const logo = await page.locator('footer .logo').boundingBox()
+  expect(logo.x + logo.width <= position.x || logo.y + logo.height <= position.y).toBe(true)
   await top.click()
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
   await expect(top).toBeHidden()
