@@ -103,7 +103,7 @@ function About() {
         <span className="eyebrow">Visit us</span>
         <h2>OneFitfinity Clementi</h2>
         <p>Look for the blue and pink sign at Block 105. Behind the glass doors you’ll find two treadmills by the window, a squat rack along the mirrored wall and kettlebells at the back.</p>
-        <GymAddress />
+        <GymAddress withPhone />
         <GymHours />
         <a className="action" href={mapLink}>Get directions <Arrow external /></a>
       </div>

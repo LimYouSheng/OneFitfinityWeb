@@ -32,6 +32,7 @@ test('every local link, image, script and stylesheet resolves under the Pages ba
   for (const path of [...regularPages, '404.html']) {
     const html = await read(path)
     for (const [, raw] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (raw === 'tel:+6597723345') continue
       if (/^(#|https:\/\/)/.test(raw)) continue
       assert.ok(raw.startsWith(base), path + ' links outside its base at ' + raw)
       const url = new URL(raw, origin)
@@ -164,6 +165,10 @@ test('every page includes both training paths and the gym address without script
     }
     const footer = html.match(/<footer>.*?<\/footer>/s)[0]
     const [sections, lowerRow] = footer.split('<div class="legal">')
+    const phone = '<a class="gym-phone" href="tel:+6597723345">Call <span>+65 9772 3345</span></a>'
+    assert.ok(sections.includes('<h2>Visit us</h2>' + phone), path)
+    const contactPage = path === 'index.html' || path === 'about/index.html'
+    assert.equal(html.split(phone).length - 1, contactPage ? 2 : 1, path)
     const explore = sections.split('<h2>Explore</h2>')[1].split('</div>')[0]
     assert.ok(explore.includes('href="' + base + 'privacy/">Privacy</a>'), path)
     assert.match(lowerRow, /© 2027 OneFitfinity.*<address>.*images\/logo\.svg/s, path)

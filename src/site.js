@@ -4,6 +4,8 @@ export const image = file => base + 'images/' + file
 export const imageSet = (name, widths) => widths.map(w => `${image(name + '-' + w + '.webp')} ${w}w`).join(', ')
 export const mapLink = 'https://www.google.com/maps/search/?api=1&query=OneFitfinity+105+Clementi+Street+12+Singapore+120105'
 export const instagram = 'https://www.instagram.com/onefitfinity_clementi/'
+export const gymPhone = '+65 9772 3345'
+export const gymTel = gymPhone.replaceAll(' ', '')
 export const address = {
   street: '105 Clementi Street 12', unit: '#01-26', city: 'Singapore', postalCode: '120105', country: 'SG',
 }

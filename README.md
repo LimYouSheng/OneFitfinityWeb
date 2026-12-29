@@ -11,7 +11,7 @@ The draft introduces gym membership and personal training. It uses React, Vite, 
 - Trainer enquiries stay on screen for review. Use sample information. There is no submission or storage service.
 - The trainer directory and individual profiles are generated from `public/content/trainers.json`. All eight profile links work without JavaScript. Listings and profiles recheck the public snapshot at entry and on return. Home still fetches its featured trainers separately.
 - Profile changes require a new build. The website is independent of the staff application. It has no live visibility controls or staff connection.
-- This preview is public. The noindex directive discourages search indexing and provides no access control. Keep private material, source archives and contact details out of this repository.
+- This preview is public. The noindex directive discourages search indexing and provides no access control. Keep private material, source archives and private contact details out of this repository. The public Clementi gym number (+65 9772 3345) is shared by Visit us in the footer, Home, About and the gym’s search listing. Use the public contact in `src/site.js` for these links.
 
 ## Development
 

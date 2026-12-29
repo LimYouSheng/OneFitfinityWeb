@@ -205,7 +205,12 @@ nav a[aria-current] { background: var(--plum); }
 .choice:focus-visible h2, .paths a:focus-visible h2 { outline: 3px solid white; outline-offset: 4px; }
 .curves { position: absolute; z-index: -1; width: auto; height: 147%; top: -14%; right: 4%; overflow: visible; color: #5d002d; opacity: .13; pointer-events: none; transition: translate .28s; }
 address { margin: 0 0 20px; font-weight: 750; font-style: normal; }
-address span { white-space: nowrap; }
+address span, .gym-phone span { white-space: nowrap; }
+address .gym-phone {
+  display: inline-flex; align-items: center; gap: .28em; min-height: 44px;
+  color: var(--plum); text-decoration: underline; text-underline-offset: .22em;
+}
+address .gym-phone:hover { text-decoration-thickness: 2px; }
 .gym-hours { margin-bottom: 20px; font-size: .95rem; }
 .gym-hours dl { margin: 6px 0 0; }
 .gym-hours dl > div { display: flex; flex-wrap: wrap; gap: 0 12px; }
@@ -460,6 +465,10 @@ footer { padding-top: var(--space); color: white; background: #101019; }
 footer h2 { color: #c9c8ed; margin-bottom: 14px; padding-top: 5px; }
 footer a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; }
 footer .arrow { width: 1em; }
+footer .gym-phone {
+  min-height: 44px; flex-wrap: wrap; gap: 0 .28em;
+  align-content: center; justify-content: center;
+}
 .legal {
   align-items: center; margin-top: 36px; padding-block: 12px;
   border-top: 1px solid #ffffff30; text-wrap: balance; font-size: .9rem;
