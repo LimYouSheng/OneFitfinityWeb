@@ -17,6 +17,7 @@ jobs:
     env:
       BASE_PATH: /${{ github.event.repository.name }}/
       SITE_ORIGIN: https://limyousheng.github.io
+      SITE_MODE: preview
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -26,6 +27,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Check production search metadata on a reserved example domain
+        env:
+          SITE_MODE: production
+          BASE_PATH: /
+          SITE_ORIGIN: https://onefitfinity.example
+        run: |
+          npm run build
+          npm test
+      # Vite cleans dist before writing the non-indexable Pages preview.
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium

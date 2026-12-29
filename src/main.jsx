@@ -1,12 +1,15 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { base, pages, titleFor } from './site'
 import App from './App'
+import { enablePrefetch } from './prefetch'
 import './style.css'
+
+enablePrefetch(base)
 
 const root = document.getElementById('root')
 if (root.hasAttribute('data-route')) {
-  const trainer = JSON.parse(document.getElementById('trainer-data')?.textContent ?? 'null')
-  hydrateRoot(root, <App route={root.dataset.route} trainerId={trainer?.id} initialTrainer={trainer} />)
+  const initialRows = JSON.parse(document.getElementById('trainer-data')?.textContent ?? 'null')
+  hydrateRoot(root, <App route={root.dataset.route} initialRows={initialRows} />)
 } else {
   const path = window.location.pathname.slice(base.length).replace(/\/$/, '')
   const trainerId = /^trainers\/([a-z-]+)$/.exec(path)?.[1]

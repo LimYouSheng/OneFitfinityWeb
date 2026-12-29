@@ -22,7 +22,6 @@ test('one distinct title and absolute canonical per route, including the eight p
     assert.deepEqual(links, [canonical])
     assert.ok(html.includes('property="og:url" content="' + canonical + '"'))
     assert.match(html, /<meta name="description" content="[^"]+"/)
-    assert.match(html, /<meta name="robots" content="noindex,nofollow"/)
     titles.add(html.match(/<title>([^<]+) \| OneFitfinity<\/title>/)[1])
   }
   assert.equal(titles.size, slugs.length)
@@ -43,10 +42,63 @@ test('every local link, image, script and stylesheet resolves under the Pages ba
   }
 })
 
-test('public copy and photos only, pre-rendered profile pages work without JavaScript', async () => {
+test('responsive photos have matching WebP files and share the hero download on Home', async () => {
+  for (const path of [...regularPages, '404.html']) {
+    const html = await read(path)
+    for (const [, set] of html.matchAll(/\bsrcset="([^"]+)"/gi)) {
+      const candidates = set.split(', ')
+      assert.ok(candidates.length >= 2, path)
+      for (const candidate of candidates) {
+        const [url, width] = candidate.split(' ')
+        assert.ok(url.startsWith(base + 'images/'), candidate)
+        assert.ok(files.includes(url.slice(base.length)), candidate)
+        assert.equal(width, url.match(/-(\d+)\.webp$/)[1] + 'w', candidate)
+      }
+    }
+  }
+  const home = await read('index.html')
+  const gym = [...home.matchAll(/<img [^>]*src="[^"]*gym-interior-[^"]+"[^>]*>/g)].map(m => m[0])
+  assert.equal(gym.length, 2)
+  assert.match(gym[0], /fetchPriority="high"/i)
+  for (const attribute of [/srcset="([^"]+)"/i, /sizes="([^"]+)"/]) {
+    assert.equal(gym[0].match(attribute)[1], gym[1].match(attribute)[1])
+  }
+  assert.match(home, /<source [^>]*entrance-mobile-/)
+})
+
+test('even the largest equipment photos together stay under 225 kB', async () => {
+  const html = await read('membership/index.html')
+  const section = html.match(/<section id="equipment".*?<\/section>/s)[0]
+  const photos = [...section.matchAll(/<img [^>]*>/g)].map(m => m[0])
+  assert.equal(photos.length, 4)
+  let total = 0
+  for (const photo of photos) {
+    assert.match(photo, /loading="lazy"/)
+    const candidates = photo.match(/srcset="([^"]+)"/i)[1].split(', ')
+    const sizes = await Promise.all(candidates.map(async entry => {
+      const path = entry.split(' ')[0].slice(base.length)
+      return (await stat('dist/' + path)).size
+    }))
+    total += Math.max(...sizes)
+  }
+  assert.ok(total < 225000, `Equipment photos total ${total} bytes`)
+})
+
+test('only approved photos are published and all trainers are linked without JavaScript', async () => {
   assert.deepEqual(trainers.map(t => t.id).sort(), expected)
-  assert.ok(!files.some(path => /\.(pdf|zip|jpe?g|tiff|psd|env)$/i.test(path)))
+  assert.ok(!files.some(path => /\.(pdf|zip|tiff|psd|env)$/i.test(path)))
+  const shareFiles = ['gym', 'entrance', ...expected.map(id => 'trainer-' + id)].map(name => 'share/' + name + '.jpg')
+  assert.deepEqual(files.filter(p => /\.jpe?g$/i.test(p)).sort(), shareFiles.sort())
+  for (const path of shareFiles) {
+    const data = await readFile('dist/' + path)
+    assert.ok(data.length < 250000 && data.readUInt16BE() === 0xffd8, path)
+    assert.ok(!data.includes('Exif\0\0'), path)
+  }
+  const directory = (await read('trainers/index.html')).split('<body>')[1]
+  assert.match(directory, /class="cards wrap" aria-busy="false"/)
   for (const t of trainers) {
+    assert.ok(directory.includes('class="card" href="' + base + 'trainers/' + t.id + '/"'))
+    assert.ok(directory.includes('<strong>' + t.name + '</strong>'))
     assert.deepEqual(Object.keys(t).sort(), ['bio','focus','id','name','qualifications'])
     const body = (await read('trainers/' + t.id + '/index.html')).split('<body>')[1]
     assert.ok(body.replaceAll('&#x27;', "'").replaceAll('&amp;', '&').includes(t.bio))
@@ -57,7 +109,7 @@ test('public copy and photos only, pre-rendered profile pages work without JavaS
     }
   }
   assert.match(await read('membership/index.html'), /Inside the gym/)
-  assert.match(await read('trainers/index.html'), /aria-busy="true"/)
+  assert.match(await read('index.html'), /aria-busy="true"/)
 })
 
 test('the header uses the mark, the footer keeps the full logo and the homepage presents the mission once', async () => {

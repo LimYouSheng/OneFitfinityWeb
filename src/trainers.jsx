@@ -1,7 +1,8 @@
 import { reveal } from './reveal'
 import { useEffect, useState } from 'react'
 import { Arrow, Curves } from './ui'
-import { base, image, url } from './site'
+import { base, image, imageSet, profileTitle, url } from './site'
+import { portraitWidths } from './photoWidths'
 
 // Topics reflect the trainers’ published introductions and qualifications.
 const goals = {
@@ -13,9 +14,9 @@ const goals = {
 const featured = ['alan', 'yingni', 'huang-min', 'alson']
 
 // Pages uses an approved public snapshot. Replace the source with the public API before launch.
-function useRoster(initialTrainer) {
+function useRoster(initialRows = null) {
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState({ rows: initialTrainer ? [initialTrainer] : null, waiting: false, failed: false })
+  const [state, setState] = useState({ rows: initialRows, waiting: false, failed: false })
   useEffect(() => {
     let active = true
     let request
@@ -60,10 +61,11 @@ function useRoster(initialTrainer) {
   } }
 }
 
-export function TrainerImage({ id, small = false, eager = false, alt = '' }) {
+const cardSizes = '(max-width:359px) 90vw, (max-width:767px) calc(45vw - 6px), (max-width:1023px) 30vw, min(310px, 22vw)'
+
+export function TrainerImage({ id, sizes = '(max-width:767px) 90vw, min(602px, 43vw)', eager = false, alt = '' }) {
   return <img className="portrait" alt={alt} src={image(id + '-440.webp')}
-    srcSet={`${image(id + '-440.webp')} 440w, ${image(id + '-840.webp')} 840w`}
-    sizes={small ? '(max-width:359px) 90vw, (max-width:767px) 44vw, (max-width:1023px) 30vw, 300px' : '(max-width:767px) 95vw, 480px'}
+    srcSet={imageSet(id, portraitWidths)} sizes={sizes}
     loading={eager ? 'eager' : 'lazy'} decoding="async" />
 }
 
@@ -77,8 +79,8 @@ function Unavailable({ retry }) {
 const profileUrl = t => url('trainers/' + t.id)
 const enquiryUrl = t => url('enquiry') + '?trainer=' + encodeURIComponent(t.id)
 
-export function Roster({ home = false }) {
-  const { rows, failed, waiting, retry } = useRoster()
+export function Roster({ home = false, initialRows }) {
+  const { rows, failed, waiting, retry } = useRoster(initialRows)
   const [goal, setGoal] = useState('All')
   const matches = goals[goal] ? rows?.filter(t => goals[goal].includes(t.id)) : rows
   const people = !home || !rows ? matches : [...rows].sort((a,b) => {
@@ -108,7 +110,7 @@ export function Roster({ home = false }) {
     {failed || people?.length === 0 ? <Unavailable retry={failed ? retry : null} /> :
       <div className={home ? 'cards' : 'cards wrap'} aria-busy={!people}>
         {people ? people.map((t,i) => <a key={t.id} ref={reveal} className="card" href={profileUrl(t)}>
-          <div className="card-photo"><TrainerImage id={t.id} small eager={i < 4} /></div>
+          <div className="card-photo"><TrainerImage id={t.id} sizes={cardSizes} eager={!home && i < 4} /></div>
           <div className="card-text"><strong>{t.name}</strong><Arrow /><span>{t.focus}</span></div>
         </a>) : Array.from({length:home ? 4 : 8},(_,i) =>
           <div key={i} className={'placeholder' + (waiting ? ' shimmer' : '')} aria-hidden="true">
@@ -143,13 +145,13 @@ function Enquiry({ trainer }) {
   </>
 }
 
-export function Profile({ enquiry = false, trainerId, initialTrainer }) {
-  const { rows, waiting, failed, retry } = useRoster(initialTrainer)
+export function Profile({ enquiry = false, initialRows, trainerId = initialRows?.[0]?.id }) {
+  const { rows, waiting, failed, retry } = useRoster(initialRows)
   const selected = enquiry && rows ? new URLSearchParams(window.location.search).get('trainer') : trainerId
   const t = rows?.find(p => p.id === selected)
   const back = enquiry && t
   useEffect(() => {
-    if (t) document.title = (enquiry ? 'Train with ' + t.name : t.name + ' – Personal trainer in Clementi') + ' | OneFitfinity'
+    if (t) document.title = enquiry ? 'Train with ' + t.name + ' | OneFitfinity' : profileTitle(t.name)
     else if (rows) document.title = 'Trainer unavailable | OneFitfinity'
   }, [t, enquiry, rows])
   return <div className="profile-page">
@@ -164,7 +166,7 @@ export function Profile({ enquiry = false, trainerId, initialTrainer }) {
           <div><Enquiry trainer={t} /></div>
         </div> :
         <article className="poster">
-          <div className="poster-photo"><TrainerImage id={t.id} eager /></div>
+          <div className="poster-photo"><TrainerImage id={t.id} alt={t.name + ', personal trainer at OneFitfinity Clementi'} eager /></div>
           <div className="poster-copy">
             <div className="intro-strip"><span>Talk to me, I am </span><h1>{t.name}</h1></div>
             <p className="bio">{t.bio}</p>

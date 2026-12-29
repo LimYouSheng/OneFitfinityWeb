@@ -9,7 +9,7 @@ The draft introduces gym membership and personal training. It uses React, Vite, 
 - Member sign-in and View plans can open the [official Glofox demo](https://www.glofox-demo.com/memberships/). Its sample prices belong to the demo gym. Use it for viewing only. It is not a verified payment sandbox. Never submit login, registration or payment information there.
 - The demo loads only when selected. A warning and Close button remain visible above the third-party portal. Closing the dialog removes the iframe. Glofox controls the embedded content and may use cookies. The site does not read the form fields. The iframe restricts form submission, popups, top-level navigation and the browser Payment Request API. These restrictions cannot prevent every request made by the portal itself.
 - Trainer enquiries stay on screen for review. Use sample information. There is no submission or storage service.
-- Trainer listings read the approved public snapshot in `public/content/trainers.json` at entry and on return. Individual pages are also generated from that snapshot so each has one canonical URL, title, description and share image.
+- The trainer directory and individual profiles are generated from `public/content/trainers.json`. All eight profile links work without JavaScript. Listings and profiles recheck the public snapshot at entry and on return. Home still fetches its featured trainers separately.
 - Profile changes require a new build. The website is independent of the staff application. It has no live visibility controls or staff connection.
 - This preview is public. The noindex directive discourages search indexing and provides no access control. Keep private material, source archives and contact details out of this repository.
 
@@ -25,13 +25,24 @@ npm test
 npm run preview
 ```
 
-GitHub Actions runs desktop and phone browser checks on the built site. Pull requests verify the change. A successful main build publishes only the tested `dist` directory through the GitHub Pages environment.
+GitHub Actions tests a production build on a reserved example domain, then rebuilds the non-indexable preview and runs the desktop and phone browser checks. A successful main build publishes only the tested preview through GitHub Pages. Follow the [search launch checklist](SEO.md) before switching to the final domain.
+
+### Preparing photos
+
+The website serves responsive WebP files from `public/images`. Home reuses the gym hero for the membership link. Phones download a wide crop of the entrance. Gym Membership uses four small equipment photos with the same framing as the original training floor. The largest four together must stay below 225 kB.
+
+To replace the photos, use ImageMagick 7 and keep the originals outside the repository. The normal build and GitHub Pages deployment use the prepared files directly.
+
+1. Put the three original photos in a private folder under `gym/gym-interior.jpg`, `gym/storefront-angle.jpg` and `gym/storefront-front.jpg`.
+2. Add `portraits/<trainer-id>.jpg` for each published trainer. An RGB PNG takes precedence. For Sebastian’s CMYK image, use `pdfimages -png` on the original poster and name the extracted photo `portraits/sebastian.png` to preserve the printed colours.
+3. Run `node scripts/prepare-photos.mjs /path/to/private-folder` from the repository root. This also exports stripped JPEGs for link previews in `public/share`. Check the crop coordinates in the script if the gym or entrance photo changes. Edit image widths in `src/photoWidths.js`.
+4. Run `npm run build` and `npm test`. Check the portraits, equipment close-ups and entrance at phone and desktop widths before publishing.
 
 ## Before public launch
 
 - Replace the approved draft snapshot and static profile copies with a public data source enforcing visibility for listings, direct profile pages, portraits and enquiries. Handle withdrawals and cache expiry before relying on live visibility.
 - Replace the sample branch in `src/ui.jsx` with OneFitfinity’s [Web Portal integration](https://support.glofox.com/hc/en-us/articles/46467054932244-How-to-Integrate-the-Glofox-Web-Portal-to-Your-Website). Review the production permissions separately with Glofox and verify member sign-in and checkout before removing the demo warnings. Update the privacy notice and tests, connect the enquiry service and verify contact links.
-- Set the production origin and base path, verify canonical links and remove the preview indexing restriction on the final domain. Keep temporary deployments out of search results.
+- Use the [production build settings](SEO.md) for the final domain. Keep temporary deployments out of search results.
 - Retain font licences in the published credits directory.
 
 ## Public content and interaction
@@ -52,4 +63,5 @@ GitHub Actions runs desktop and phone browser checks on the built site. Pull req
 - The footer centres Explore, Members and Visit Us in three equal columns. Privacy sits under Explore. Below the divider, one row holds the copyright on the left, the full gym address in the centre and the logo on the right. Leave room for the back-to-top button beside the logo on wider screens and below it on phones.
 - Back to top is a borderless pink circle that turns indigo with a white chevron on hover. Keep the keyboard focus ring visible and allow room for the footer’s full entrance animation.
 - The 750 ms logo ripple uses the same-site referrer for page changes. Navigation starts immediately. Direct entry, reload, history navigation, missing referrers and reduced motion skip the ripple. The page stays usable without scripts.
-- The floating chevron appears after 200 pixels of scrolling and returns focus to the main content. The mouse cursor is a screen-resolution circle that turns pink over links and controls. Touch, text entry, forced colours and dialogs keep native controls. Reduced motion disables the intro, ripple, scroll animation and section reveals.
+- Once the page has loaded, a 100 ms mouse hover or keyboard focus can prefetch the HTML of Home, About, Gym Membership, Personal Training or a trainer profile. The browser can skip the hint. Each page offers at most three distinct destinations. Touch scrolling, same-page jumps, query links and external sites never trigger it. Offline status, Data Saver and slow connections suppress hints when the browser reports them.
+- The floating chevron appears after 200 pixels of scrolling and returns focus to the main content. The mouse cursor is a borderless black circle that turns pink over links and controls. Touch, text entry, forced colours and dialogs keep native controls. Reduced motion disables the intro, ripple, scroll animation and section reveals.

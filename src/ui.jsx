@@ -1,6 +1,7 @@
 import { reveal } from './reveal'
 import { useEffect, useRef, useState } from 'react'
-import { image, mapLink, url } from './site'
+import { address, image, imageSet, instagram, mapLink, url } from './site'
+import { gymWidths } from './photoWidths'
 
 export function Arrow({ external = false, back = false }) {
   return <svg className={'arrow' + (external ? ' external' : back ? ' back' : '')} width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -10,8 +11,8 @@ export function Arrow({ external = false, back = false }) {
 
 export function GymImage({ name, alt, sizes, priority = false, className, animate = false }) {
   return <img ref={animate ? reveal : undefined} alt={alt} className={className} src={image(name + '-780.webp')}
-    srcSet={`${image(name + '-780.webp')} 780w, ${image(name + '-1520.webp')} 1520w`}
-    sizes={sizes} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
+    srcSet={imageSet(name, gymWidths)} sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'low'} />
 }
 
 export function Curves() {
@@ -28,7 +29,7 @@ function Logo({ compact = false }) {
       ? <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64">
           <use href={image('mark.svg?header#symbol')} />
         </svg>
-      : <img src={image('logo.svg')} width="138" height="83" alt="OneFitfinity" />}
+      : <img src={image('logo.svg')} width="138" height="83" alt="OneFitfinity" loading="lazy" fetchPriority="low" />}
   </a>
 }
 
@@ -80,7 +81,7 @@ export function Header({ route }) {
 }
 
 export function GymAddress() {
-  return <address>105 Clementi Street 12, <span>#01-26</span><br />Singapore 120105</address>
+  return <address>{address.street}, <span>{address.unit}</span><br />{address.city} {address.postalCode}</address>
 }
 
 export function Footer() {
@@ -92,7 +93,7 @@ export function Footer() {
         <a href={url('privacy')}>Privacy</a>
       </div>
       <div><h2>Members</h2><a href={url('member')}>Member sign-in</a><a href={url('membership') + '#plans'}>Glofox plans</a></div>
-      <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href="https://www.instagram.com/onefitfinity_clementi/">Instagram <Arrow external /></a></div>
+      <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href={instagram}>Instagram <Arrow external /></a></div>
     </div>
     <div className="legal">
       <span>© 2027 OneFitfinity. All rights reserved.</span>
@@ -133,7 +134,10 @@ export function GlofoxDemo({ children }) {
 
 export function Visit() {
   return <section className="visit" aria-labelledby="visit-title">
-    <GymImage animate name="storefront-angle" alt="The glass entrance and illuminated OneFitfinity sign in Clementi" sizes="(max-width: 760px) 100vw, 45vw" />
+    <picture>
+      <source media="(max-width: 767px)" srcSet={imageSet('entrance-mobile', gymWidths)} sizes="100vw" />
+      <GymImage animate name="storefront-angle" alt="The glass entrance and illuminated OneFitfinity sign in Clementi" sizes="45vw" />
+    </picture>
     <div className="visit-text" ref={reveal}>
       <span className="eyebrow">OneFitfinity Clementi</span>
       <h2 className="display" id="visit-title">First visit?</h2>

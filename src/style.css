@@ -265,7 +265,8 @@ address span { white-space: nowrap; }
 
 /* First visit */
 .visit { display: grid; background: var(--mist); grid-template-columns: 45% 55%; }
-.visit > img { height: 100%; min-height: 0; width: 100%; aspect-ratio: 1; }
+.visit picture { display: block; min-width: 0; min-height: 0; }
+.visit picture img { height: 100%; min-height: 0; width: 100%; aspect-ratio: 1; }
 .visit-text { padding: var(--space) var(--edge) var(--space) min(5.3vw, 80px); max-width: calc(735px + var(--edge)); }
 .visit .display { font-size: clamp(3.1rem, 5.65vw,5.5rem); }
 .answers { margin-block: 28px 38px; border-top: 1px solid var(--rule); }
@@ -315,20 +316,8 @@ details .link { margin: -16px 0 10px; }
 /* Each close-up uses a different area of the same full-resolution photograph. */
 .inside h2 span { color: var(--pink); }
 .equipment-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 38px; }
-.equipment-photo { position: relative; overflow: hidden; background: var(--mist); aspect-ratio: 1.68; }
-.equipment-photo.strength { --zoom: 260%; --x: 91%; --y: 33%; }
-.equipment-photo.cardio { --zoom: 277%; --x: 10%; --y: 99%; }
-.equipment-photo.weights { --zoom: 525%; --x: 100%; --y: 100%; }
-.equipment-photo.conditioning { --zoom: 644%; --x: 36%; --y: 55%; }
-.equipment-photo img {
-  position: absolute;
-  width: var(--zoom);
-  height: auto;
-  max-width: none;
-  left: var(--x);
-  top: var(--y);
-  transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
-}
+.equipment-photo { background: var(--mist); aspect-ratio: 1.68; }
+.equipment-photo img { width: 100%; height: 100%; }
 .equipment h3 { margin: 22px 0 14px; font-size: clamp(1.47rem, 2.12vw, 1.9rem); }
 .equipment ul { padding: 0; list-style: none; color: var(--muted); }
 .equipment li + li { margin-top: 6px; }
@@ -488,7 +477,7 @@ footer .arrow { width: 1em; }
       &, & :is(a[href], button, summary) { cursor: none; }
       & .site-pointer {
         display: block; position: fixed; top: -8px; left: -8px; z-index: 10; pointer-events: none;
-        width: 16px; height: 16px; border-radius: 50%; border: 1px solid white; background: #000;
+        width: 16px; height: 16px; border-radius: 50%; background: #000;
       }
       &:has(:is(a[href], button, summary):hover) .site-pointer { background: var(--pink); }
     }
@@ -642,7 +631,7 @@ footer .arrow { width: 1em; }
   .directory .card-text .arrow { margin-top: 3px; grid-row: 1; align-self: end; }
   .directory .card-text span { grid-column: 1 / -1; padding-left: 12px; font-size: .82rem; min-height: 0; }
   .visit, .profile, .about { grid-template-columns: 1fr; gap: 0; }
-  .visit > img { height: min(63vw, 340px); aspect-ratio: auto; object-position: 50% 24%; }
+  .visit picture img { height: min(63vw, 340px); aspect-ratio: auto; object-position: 50% 24%; }
   .visit-text { padding: 34px var(--edge) var(--space); }
   .answers { margin-block: 22px 28px; }
   summary { font-size: 1.06rem; }

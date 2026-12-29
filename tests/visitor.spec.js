@@ -287,6 +287,30 @@ test('reduced motion keeps the homepage photo still', async ({ page }) => {
   await expect(hero.locator('.hero-copy')).toHaveCSS('opacity', '1')
 })
 
+test('the entrance photo stays above First visit on phones and to its left on desktop', async ({ page }) => {
+  await page.goto('./')
+  const entrance = page.locator('.visit img')
+  await entrance.scrollIntoViewIfNeeded()
+  await expect.poll(() => entrance.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+  const { src, width, height, textX, textY } = await page.locator('.visit').evaluate(section => {
+    const img = section.querySelector('img')
+    const text = section.querySelector('.visit-text')
+    return {
+      src: img.currentSrc, width: img.offsetWidth, height: img.offsetHeight,
+      textX: text.offsetLeft - img.offsetLeft, textY: text.offsetTop - img.offsetTop,
+    }
+  })
+  if (page.viewportSize().width <= 767) {
+    expect(src).toContain('entrance-mobile-')
+    expect(textX).toBe(0)
+    expect(Math.abs(textY - height)).toBeLessThanOrEqual(1)
+  } else {
+    expect(src).toContain('storefront-angle-')
+    expect(textY).toBe(0)
+    expect(Math.abs(textX - width)).toBeLessThanOrEqual(1)
+  }
+})
+
 test('membership shows the full training floor and four equipment photos', async ({ page }) => {
   await page.goto('membership/')
   const photo = page.locator('.plans .hero-photo')
@@ -299,6 +323,7 @@ test('membership shows the full training floor and four equipment photos', async
   await expect(photos).toHaveCount(4)
   await photos.last().scrollIntoViewIfNeeded()
   await expect.poll(() => photos.evaluateAll(items => items.every(img => img.naturalWidth > 0))).toBe(true)
+  expect(await photos.evaluateAll(items => new Set(items.map(img => img.currentSrc)).size)).toBe(4)
   expect(await equipment.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
@@ -376,6 +401,8 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
     await expect(pointer).toHaveCSS('background-color', 'rgb(0, 0, 0)')
     await expect(pointer).toHaveCSS('pointer-events', 'none')
     await expect(pointer).toHaveCSS('border-radius', '50%')
+    await expect(pointer).toHaveCSS('border-width', '0px')
+    await expect(pointer).toHaveCSS('outline-style', 'none')
     expect(await pointer.boundingBox()).toEqual({ x: 4, y: 142, width: 16, height: 16 })
     const logo = page.locator('.mast .logo')
     await logo.hover()
@@ -389,6 +416,8 @@ test('branded controls, cursor, one-time reveals and centred footer', async ({ p
     await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
     await page.locator('.choice.training h2').hover()
     await expect(pointer).toHaveCSS('background-color', 'rgb(255, 77, 151)')
+    await expect(pointer).toHaveCSS('border-width', '0px')
+    await expect(pointer).toHaveCSS('outline-style', 'none')
   } else {
     await expect(pointer).toBeHidden()
     await expect(page.locator('body')).not.toHaveCSS('cursor', 'none')
@@ -452,6 +481,39 @@ test('Back to top stays in reach, returns focus and leaves the URL alone', async
   await expect(top).toBeHidden()
   await expect(page.locator('main')).toBeFocused()
   await expect(page).toHaveURL(url)
+})
+
+test('only intentional desktop hover warms a local page and navigation stays native', async ({ page, isMobile }) => {
+  await page.clock.install()
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', saveData: true } })
+  })
+  await page.goto('./')
+  const hints = page.locator('link[rel=prefetch]')
+  const gym = page.locator('.choice').first()
+  const point = (link, type, pointerType) => link.dispatchEvent(type, { pointerType, bubbles: true })
+  await point(gym, 'pointerover', 'mouse')
+  await page.clock.runFor(150)
+  await expect(hints).toHaveCount(0)
+  await page.evaluate(() => { navigator.connection.saveData = false })
+  await point(gym, 'pointerover', 'touch')
+  await page.clock.runFor(150)
+  await expect(hints).toHaveCount(0)
+  if (!isMobile) {
+    await point(gym, 'pointerover', 'mouse')
+    await point(gym, 'pointerout', 'mouse')
+    await page.clock.runFor(150)
+    await expect(hints).toHaveCount(0)
+    await gym.hover()
+    await page.clock.runFor(150)
+    await expect(hints).toHaveAttribute('href', /\/membership\/$/)
+    await point(gym, 'pointerover', 'mouse')
+    await page.clock.runFor(150)
+    await expect(hints).toHaveCount(1)
+  }
+  await gym.click()
+  await expect(page).toHaveURL(/\/membership\/$/)
+  expect(page.demoRequests).toEqual([])
 })
 
 test('the 750 ms logo ripple only runs on internal navigation with motion enabled', async ({ page }) => {

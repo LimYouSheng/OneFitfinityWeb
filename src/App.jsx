@@ -8,21 +8,21 @@ import { image, mapLink, url } from './site'
 function Choices() {
   return <div className="choices wrap">
     <a className="choice" href={url('membership')}>
-      <GymImage name="gym-interior" alt="" sizes="(max-width:767px) 100vw, 84vw" />
+      <GymImage name="gym-interior" alt="" sizes="100vw" />
       <span className="eyebrow">Gym membership</span>
       <h2 className="display">On my own <Arrow /></h2>
     </a>
     <a className="choice training" href={url('trainers')}>
-      <TrainerImage id="chau" eager small />
+      <TrainerImage id="chau" eager sizes="(max-width:767px) 54vw, min(390px, 28vw)" />
       <span className="eyebrow">Personal training</span>
       <h2 className="display">With a coach <Arrow /></h2>
     </a>
   </div>
 }
 
-function GymPhoto({ children }) {
+function GymPhoto({ children, sizes = '100vw' }) {
   return <div className="hero-photo">
-    <GymImage name="gym-interior" alt="The training floor at OneFitfinity in Clementi" sizes="100vw" priority />
+    <GymImage name="gym-interior" alt="The training floor at OneFitfinity in Clementi" sizes={sizes} priority />
     {children}
   </div>
 }
@@ -58,7 +58,7 @@ function Membership() {
         <p>Ten minutes on the bike or an hour with the weights? Both count. Find us at Block&nbsp;105, Clementi&nbsp;Street&nbsp;12.</p>
         <GlofoxDemo>View plans on Glofox</GlofoxDemo>
       </div>
-      <GymPhoto />
+      <GymPhoto sizes="(max-width:767px) 100vw, 58vw" />
     </section>
     <Equipment />
   </>
@@ -84,7 +84,7 @@ function About() {
           <a className="link" href={url('trainers/chau')}>Meet Chau <Arrow /></a>
         </div>
         <div className="story-photo">
-          <TrainerImage id="chau" alt="Chau at OneFitfinity in Clementi" eager />
+          <TrainerImage id="chau" alt="Chau at OneFitfinity in Clementi" sizes="(max-width:767px) 100vw, min(590px, 42.1vw)" eager />
         </div>
       </div>
     </section>
@@ -98,7 +98,7 @@ function About() {
       </div>
     </section>
     <section className="about wrap">
-      <GymImage name="storefront-front" alt="OneFitfinity’s glass storefront and sign in Clementi" sizes="(max-width:767px) 95vw, 42vw" animate />
+      <GymImage name="storefront-front" alt="OneFitfinity’s glass storefront and sign in Clementi" sizes="(max-width:767px) 90vw, min(576px, 41.2vw)" animate />
       <div ref={reveal}>
         <span className="eyebrow">Visit us</span>
         <h2>OneFitfinity Clementi</h2>
@@ -150,14 +150,14 @@ const screens = {
   membership: Membership, about: About, member: Member, privacy: Privacy, '404': Missing,
 }
 
-export default function App({ route, trainerId, initialTrainer }) {
+export default function App({ route, trainerId, initialRows }) {
   const Screen = screens[route]
   return <>
     <Header route={route} />
     <main id="main" tabIndex="-1">
-      <Screen trainerId={trainerId} initialTrainer={initialTrainer} />
-      {['', 'trainers', 'trainer', 'enquiry'].includes(route) &&
-        <noscript>Turn on JavaScript to view trainer profiles and preview the enquiry form.</noscript>}
+      <Screen trainerId={trainerId} initialRows={initialRows} />
+      {route === 'trainers' && <noscript>Turn on JavaScript to filter trainers by goal.</noscript>}
+      {route === 'enquiry' && <noscript>Turn on JavaScript to preview the enquiry form.</noscript>}
       <TrainingPaths route={route} />
     </main>
     <Footer />

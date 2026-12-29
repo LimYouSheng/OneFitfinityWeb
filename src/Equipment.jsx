@@ -1,5 +1,6 @@
 import { reveal } from './reveal'
-import { image } from './site'
+import { image, imageSet } from './site'
+import { equipmentWidths } from './photoWidths'
 
 const equipment = [
   {
@@ -35,8 +36,11 @@ export default function Equipment() {
       <div className="equipment-grid">
         {equipment.map(({ title, view, alt, items }) =>
           <article key={title} className="equipment" ref={reveal}>
-            <div className={'equipment-photo ' + view}>
-              <img src={image('gym-floor.webp')} width="5120" height="3149" loading="lazy" decoding="async" alt={alt} />
+            <div className="equipment-photo">
+              <img src={image(`equipment-${view}-378.webp`)} alt={alt} width="378" height="225"
+                srcSet={imageSet('equipment-' + view, equipmentWidths)}
+                sizes="(max-width:599px) 90vw, (max-width:1023px) calc(45.75vw - 12px), min(302px, 23vw)"
+                loading="lazy" decoding="async" fetchPriority="low" />
             </div>
             <h3>{title}</h3>
             <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
