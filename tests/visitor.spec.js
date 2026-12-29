@@ -259,7 +259,7 @@ test('the full logo and location stay still while only the gym photo responds to
   await expect(copy.locator('h1 img')).toBeVisible()
   await expect(copy.locator('p:visible')).toContainText('Clementi')
   expect(await copy.boundingBox()).toEqual(before)
-  await page.mouse.move(5, 150)
+  await page.locator('.mast .logo').hover()
   await expect(image).toHaveCSS('transform', 'none')
   await expect.poll(shade).toBe(1)
 })
