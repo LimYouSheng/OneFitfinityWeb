@@ -22,6 +22,14 @@ test('group consecutive days for display and keep exact times for search', () =>
   assert.throws(() => gymHours({ ...week, Friday: ['18:00', '10:00'] }))
 })
 
+test('midnight is the end of each open day, including Sunday', () => {
+  assert.deepEqual(openingHours.map(g => [g.label, g.time]), [['Daily', '05:00–midnight']])
+  const { opens, closes, dayOfWeek } = openingHours[0].specification
+  assert.equal(opens, '05:00')
+  assert.equal(closes, '00:00')
+  assert.equal(dayOfWeek.length, 7)
+})
+
 test('visiting information and structured data omit unconfirmed hours together', async () => {
   for (const page of ['index', 'membership/index', 'about/index', 'trainers/index']) {
     const html = await readFile('dist/' + page + '.html', 'utf8')

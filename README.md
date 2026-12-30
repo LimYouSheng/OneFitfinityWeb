@@ -40,7 +40,7 @@ To replace the photos, use ImageMagick 7 and keep the originals outside the repo
 
 ## Opening hours
 
-Keep `src/opening-hours.json` identical to `backend/app/opening-hours.json` in the staff project. The current schedule is 05:00–23:59 daily in Singapore time. The website and search data use the same schedule.
+Keep `src/opening-hours.json` identical to `backend/app/opening-hours.json` in the staff project. The current schedule is 05:00–midnight daily in Singapore time. The website and search data use the same schedule.
 
 When hours change, copy the complete week from the staff project. Each full English weekday takes one opening and closing pair in 24-hour format, or `null` for closed. Run `npm run build` and `npm test`. Check Home, About and Visit us in the footer. Both repositories need a release to change the live hours.
 

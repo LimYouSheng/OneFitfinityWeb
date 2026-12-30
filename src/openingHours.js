@@ -15,7 +15,8 @@ export function gymHours(weekly) {
       !(clock.test(hours[1]) || hours[1] === '24:00') || hours[0] >= hours[1])) {
       throw new Error('Invalid opening hours for ' + day)
     }
-    const time = hours ? hours.join('–') : 'Closed'
+    const midnight = hours?.[1] === '24:00'
+    const time = hours ? hours[0] + '–' + (midnight ? 'midnight' : hours[1]) : 'Closed'
     if (groups.at(-1)?.time === time) groups.at(-1).days.push(day)
     else groups.push({ days: [day], time, hours })
   }
@@ -26,7 +27,8 @@ export function gymHours(weekly) {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: days.map(day => 'https://schema.org/' + day),
       opens: hours?.[0] ?? '00:00',
-      closes: hours?.[1] ?? '00:00',
+      // An earlier closing clock time denotes the following day in search data.
+      closes: hours?.[1] === '24:00' ? '00:00' : hours?.[1] ?? '00:00',
     },
   }))
 }
