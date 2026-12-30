@@ -1,6 +1,6 @@
 import Equipment from './Equipment'
 import { reveal } from './reveal'
-import { Arrow, Footer, GlofoxDemo, GymAddress, GymImage, Header, TrainingPaths, Visit } from './ui'
+import { Arrow, Footer, GlofoxDemo, GymAddress, GymHours, GymImage, Header, TrainingPaths, Visit } from './ui'
 import { Profile, Roster, TrainerImage } from './trainers'
 import { BackToTop, SitePointer } from './PageControls'
 import { image, mapLink, url } from './site'
@@ -103,7 +103,8 @@ function About() {
         <span className="eyebrow">Visit us</span>
         <h2>OneFitfinity Clementi</h2>
         <p>Look for the blue and pink sign at Block 105. Behind the glass doors you’ll find two treadmills by the window, a squat rack along the mirrored wall and kettlebells at the back.</p>
-        <GymAddress />
+        <GymAddress withPhone />
+        <GymHours />
         <a className="action" href={mapLink}>Get directions <Arrow external /></a>
       </div>
     </section>

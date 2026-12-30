@@ -81,6 +81,7 @@ test('public pages have distinct descriptions, local business data, breadcrumbs 
     assert.ok(!html.includes('src="' + base + 'share/'))
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph']
     const gym = graph.find(item => item['@type'] === 'ExerciseGym')
+    assert.equal(gym.telephone, '+6597723345')
     assert.equal(gym.address.streetAddress, '105 Clementi Street 12, #01-26')
     assert.equal(gym.address.postalCode, '120105')
     assert.equal(gym.address.addressCountry, 'SG')

@@ -1,6 +1,7 @@
 import { reveal } from './reveal'
 import { useEffect, useRef, useState } from 'react'
-import { address, image, imageSet, instagram, mapLink, url } from './site'
+import { address, gymPhone, gymTel, image, imageSet, instagram, mapLink, url } from './site'
+import { openingHours } from './openingHours'
 import { gymWidths } from './photoWidths'
 
 export function Arrow({ external = false, back = false }) {
@@ -80,8 +81,20 @@ export function Header({ route }) {
   </header>
 }
 
-export function GymAddress() {
-  return <address>{address.street}, <span>{address.unit}</span><br />{address.city} {address.postalCode}</address>
+export function GymHours() {
+  if (!openingHours.length) return null
+  return <div className="gym-hours">
+    <strong>Opening hours (SGT)</strong>
+    <dl>{openingHours.map(({ label, time }) => <div key={label}><dt>{label}</dt><dd>{time}</dd></div>)}</dl>
+  </div>
+}
+
+function GymPhone() {
+  return <a className="gym-phone" href={'tel:' + gymTel}>Call <span>{gymPhone}</span></a>
+}
+
+export function GymAddress({ withPhone = false }) {
+  return <address>{address.street}, <span>{address.unit}</span><br />{address.city} {address.postalCode}{withPhone && <><br /><GymPhone /></>}</address>
 }
 
 export function Footer() {
@@ -93,7 +106,7 @@ export function Footer() {
         <a href={url('privacy')}>Privacy</a>
       </div>
       <div><h2>Members</h2><a href={url('member')}>Member sign-in</a><a href={url('membership') + '#plans'}>Glofox plans</a></div>
-      <div><h2>Visit us</h2><a href={mapLink}>Get directions <Arrow external /></a><a href={instagram}>Instagram <Arrow external /></a></div>
+      <div><h2>Visit us</h2><GymPhone /><a href={mapLink}>Get directions <Arrow external /></a><a href={instagram}>Instagram <Arrow external /></a><GymHours /></div>
     </div>
     <div className="legal">
       <span>© 2027 OneFitfinity. All rights reserved.</span>
@@ -146,7 +159,8 @@ export function Visit() {
         <details><summary>How do I contact a trainer?</summary><p>Choose a trainer and select “Enquire about training” to preview the form. Sending is disabled in this draft.</p><a className="link" href={url('trainers')}>Meet the trainers <Arrow /></a></details>
         <details><summary>What equipment is there?</summary><p>Try the squat rack and cable machines for strength work, the treadmills and bikes for cardio, or battle ropes for conditioning.</p><a className="link" href={url('membership') + '#equipment'}>Inside the gym <Arrow /></a></details>
       </div>
-      <GymAddress />
+      <GymAddress withPhone />
+      <GymHours />
       <a className="action" href={mapLink}>Get directions <Arrow external /></a>
     </div>
   </section>

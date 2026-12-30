@@ -11,7 +11,7 @@ The draft introduces gym membership and personal training. It uses React, Vite, 
 - Trainer enquiries stay on screen for review. Use sample information. There is no submission or storage service.
 - The trainer directory and individual profiles are generated from `public/content/trainers.json`. All eight profile links work without JavaScript. Listings and profiles recheck the public snapshot at entry and on return. Home still fetches its featured trainers separately.
 - Profile changes require a new build. The website is independent of the staff application. It has no live visibility controls or staff connection.
-- This preview is public. The noindex directive discourages search indexing and provides no access control. Keep private material, source archives and contact details out of this repository.
+- This preview is public. The noindex directive discourages search indexing and provides no access control. Keep private material, source archives and private contact details out of this repository. The public Clementi gym number (+65 9772 3345) is shared by Visit us in the footer, Home, About and the gym’s search listing. Use the public contact in `src/site.js` for these links.
 
 ## Development
 
@@ -37,6 +37,12 @@ To replace the photos, use ImageMagick 7 and keep the originals outside the repo
 2. Add `portraits/<trainer-id>.jpg` for each published trainer. An RGB PNG takes precedence. For Sebastian’s CMYK image, use `pdfimages -png` on the original poster and name the extracted photo `portraits/sebastian.png` to preserve the printed colours.
 3. Run `node scripts/prepare-photos.mjs /path/to/private-folder` from the repository root. This also exports stripped JPEGs for link previews in `public/share`. Check the crop coordinates in the script if the gym or entrance photo changes. Edit image widths in `src/photoWidths.js`.
 4. Run `npm run build` and `npm test`. Check the portraits, equipment close-ups and entrance at phone and desktop widths before publishing.
+
+## Opening hours
+
+Keep `src/opening-hours.json` identical to `backend/app/opening-hours.json` in the staff project. The current schedule is 05:00–midnight daily in Singapore time. The website and search data use the same schedule.
+
+When hours change, copy the complete week from the staff project. Each full English weekday takes one opening and closing pair in 24-hour format, or `null` for closed. Run `npm run build` and `npm test`. Check Home, About and Visit us in the footer. Both repositories need a release to change the live hours.
 
 ## Before public launch
 
